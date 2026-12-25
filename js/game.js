@@ -2489,6 +2489,7 @@
         let p = S.plots[a.tg];
         if (!p || !p.c) {
           a.tg = -1;
+          a.sd = 0;
           let m = 1e9;
           S.plots.forEach((q, i) => {
             if (!q.c) return;
@@ -2518,9 +2519,12 @@
         } else {
           a.idle = 0;
           [tx, ty] = pxy(a.tg);
-          tx -= a.d * A.r * 0.75;
+          // It eats from one side and keeps to it: following a.d here made big animals turn back and forth for ever.
+          a.sd = a.sd || (tx > a.x ? 1 : -1);
+          tx -= a.sd * A.r * 0.75;
           ty += 5;
           if (hypot(tx - a.x, ty - a.y) < 9) {
+            a.d = a.sd;
             p = S.plots[a.tg];
             p.e = 1;
             if (A.fly) a.z = max(5, a.z - dt * 90);
