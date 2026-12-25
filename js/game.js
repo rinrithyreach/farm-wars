@@ -322,7 +322,7 @@
     tut: 0,
     chased: 0,
     earned: 0,
-    won: 0,
+    won: 0, // ១ = ឈ្នះហើយ · ២ = បានឃើញផ្ទាំងជ័យជំនះហើយ
   });
   let S = fresh(),
     mode = 'title',
@@ -2364,7 +2364,8 @@
       tell('o');
       return over();
     }
-    if (n === GOAL && !S.won && !faint) {
+    // Fainting on night GOAL only puts the win off to the next night that is held.
+    if (n >= GOAL && S.won < 2 && !faint) {
       S.won = 1;
       save();
       tell('w');
@@ -4118,8 +4119,10 @@
   /* ---------- ផ្ទាំងផ្សារ និងរបាយការណ៍ ---------- */
   let tab = 'sell';
   const box = $('box');
+  let stale = 0; // ដកឃ្លានៅចុចជាប់តាំងពីពេលវាយ មិនត្រូវចុចប៊ូតុងក្នុងផ្ទាំងទេ
   const open = (html, cls = '') => {
     if (mode !== 'title') mode = 'menu';
+    if (K.Space) stale = 1;
     Object.keys(K).forEach((k) => (K[k] = 0));
     F.a = F.f = P.md = 0;
     J.on = J.x = J.y = 0;
@@ -4131,7 +4134,12 @@
     const b = box.querySelector('input:not([type=checkbox])') || box.querySelector('footer .btn');
     b && b.focus({ preventScroll: true });
   };
+  // The win counts as seen only once its own screen has been closed.
+  const cheered = () => {
+    if (box.classList.contains('win') && !$('veil').hidden) S.won = 2;
+  };
   const close = () => {
+    cheered();
     $('veil').hidden = true;
     if (mode === 'title') return;
     mode = 'play';
@@ -4331,16 +4339,23 @@
   function win() {
     sfx('dawn');
     open(
-      `<header class="krama"><h2 id="bt">ជ័យជំនះ!</h2></header><div id="in"><p class="note">${nick()}ការពារចម្ការបាន ${km(GOAL)} យប់ ភូមិទាំងមូលអរគុណគាត់។ អាចលេងបន្ត ដើម្បីបំបែកកំណត់ត្រា។</p><div class="row"><span>ដេញសត្វបានសរុប</span><b>${km(S.chased)} ក្បាល</b></div><div class="row"><span>រកលុយបានសរុប</span><b>${riel(S.earned)}</b></div></div>${foot(['title', 'ទំព័រដើម'], ['play', 'លេងបន្ត'])}`,
-      's',
+      `<header class="krama"><h2 id="bt">ជ័យជំនះ!</h2></header><div id="in"><div class="new">${cv(SK[P.sk].i)}<div><b>${nick()}ការពារចម្ការបាន ${km(S.day - 1)} យប់!</b><br>ភូមិទាំងមូលអរគុណគាត់។ អាចលេងបន្ត ដើម្បីបំបែកកំណត់ត្រា។</div></div><div class="row"><span>ដេញសត្វបានសរុប</span><b>${km(S.chased)} ក្បាល</b></div><div class="row"><span>រកលុយបានសរុប</span><b>${riel(S.earned)}</b></div></div>${foot(['title', 'ទំព័រដើម'], ['play', 'លេងបន្ត'])}`,
+      's win',
     );
+    // It comes in the middle of a fight: a tap meant for an animal must not close it.
+    const L = box.querySelectorAll('footer button');
+    L.forEach((b) => (b.disabled = true));
+    setTimeout(() => {
+      L.forEach((b) => (b.disabled = false));
+      if (L[1].isConnected) L[1].focus({ preventScroll: true });
+    }, 800);
   }
   const HELP = touch
     ? 'អូសលើអេក្រង់ដើម្បីដើរ។ ប៊ូតុងពណ៌សប្រើដាំ និងស្រោចទឹក ប៊ូតុងក្រហមប្រើវាយសត្វ។'
     : 'ដើរ៖ WASD ឬព្រួញ · វាយ៖ Space ឬចុចម៉ៅស៍ · ដាំ និងស្រោចទឹក៖ E · ប្ដូរពូជ៖ Q · អាវុធ៖ 1–9, 0 ឬ R · នុយ៖ F · ផាវ៖ G · ទឹកអំពៅ៖ H · ផ្សារ៖ B';
   function pause() {
     open(
-      `<header class="krama"><h2 id="bt">ផ្អាក</h2></header><div id="in"><p class="note">${HELP}</p><p class="note">សត្វមិនស្លាប់ទេ វារត់ត្រឡប់ចូលព្រៃវិញ។ ការពារឲ្យបាន ${km(GOAL)} យប់ដើម្បីឈ្នះ។</p>${Net.room ? '<p class="note">ពេលលេងជាមួយគ្នា ចម្ការមិនឈប់ទេ ទោះបើកផ្ទាំងនេះក៏ដោយ។</p>' : ''}<button class="btn w wide" data-m="mute">សំឡេង៖ ${mute ? 'បិទ' : 'បើក'}</button>${Net.user ? `<button class="btn w wide" data-m="room">${Net.room ? 'បន្ទប់លេង' : 'អញ្ជើញមិត្តមកជួយ'}</button>` : ''}${visiting ? '' : `<p class="note" id="svd">${esc(saved())}</p>`}</div>${foot(['title', visiting ? 'ចេញពីបន្ទប់' : 'ទំព័រដើម'], ['play', 'លេងបន្ត'])}`,
+      `<header class="krama"><h2 id="bt">ផ្អាក</h2></header><div id="in"><p class="note">${HELP}</p><p class="note">សត្វមិនស្លាប់ទេ វារត់ត្រឡប់ចូលព្រៃវិញ។ ${S.won ? `អ្នកឈ្នះហើយ! ការពារបាន ${km(S.day - 1)} យប់ហើយ លេងបន្តដើម្បីបំបែកកំណត់ត្រា។` : S.day >= GOAL ? 'ការពារយប់នេះឲ្យបាន ដើម្បីឈ្នះ។' : `ការពារឲ្យបាន ${km(GOAL)} យប់ដើម្បីឈ្នះ។`}</p>${Net.room ? '<p class="note">ពេលលេងជាមួយគ្នា ចម្ការមិនឈប់ទេ ទោះបើកផ្ទាំងនេះក៏ដោយ។</p>' : ''}<button class="btn w wide" data-m="mute">សំឡេង៖ ${mute ? 'បិទ' : 'បើក'}</button>${Net.user ? `<button class="btn w wide" data-m="room">${Net.room ? 'បន្ទប់លេង' : 'អញ្ជើញមិត្តមកជួយ'}</button>` : ''}${visiting ? '' : `<p class="note" id="svd">${esc(saved())}</p>`}</div>${foot(['title', visiting ? 'ចេញពីបន្ទប់' : 'ទំព័រដើម'], ['play', 'លេងបន្ត'])}`,
       's',
     );
   }
@@ -5103,7 +5118,7 @@ ${r.players.map((p) => `<div class="row"><span><i class="dot" style="background:
     int('shoes', 0, 3);
     int('tut', 0, 9);
     int('chased', 0, 1e9);
-    int('won', 0, 1);
+    int('won', 0, 2);
     o.land = s.land;
     o.ph = s.ph === 'night' ? 'night' : 'day';
     o.t = num(s.t, 0, NIGHT);
@@ -5182,6 +5197,10 @@ ${r.players.map((p) => `<div class="row"><span><i class="dot" style="background:
     enter();
     if (dark) resume(nt);
     banner(`${dark ? 'យប់' : 'ថ្ងៃ'}ទី ${km(S.day)}`);
+    if (!dark && !Net.room && (S.won === 1 || (!S.won && S.day > GOAL + 1))) {
+      S.won = 1;
+      win();
+    }
   }
   // បន្តយប់ដែលបានរក្សាទុក
   function resume(nt) {
@@ -5234,6 +5253,7 @@ ${r.players.map((p) => `<div class="row"><span><i class="dot" style="background:
     hud();
   }
   function home() {
+    cheered();
     if (mode !== 'title') save();
     Net.leave();
     endRoom();
@@ -5374,6 +5394,7 @@ ${r.players.map((p) => `<div class="row"><span><i class="dot" style="background:
       return;
     }
     if (mode === 'menu') {
+      if (stale && c === 'Space') e.preventDefault();
       if (box.classList.contains('lock')) return;
       if (c === 'Escape' || (c === 'KeyB' && box.querySelector('#tabs'))) {
         if (S.lives > 0) close();
@@ -5410,9 +5431,16 @@ ${r.players.map((p) => `<div class="row"><span><i class="dot" style="background:
       }
     }
   });
-  addEventListener('keyup', (e) => (K[e.code] = 0));
+  addEventListener('keyup', (e) => {
+    K[e.code] = 0;
+    if (stale && e.code === 'Space') {
+      stale = 0;
+      e.preventDefault();
+    }
+  });
   addEventListener('blur', () => {
     for (const k in K) K[k] = 0;
+    stale = 0;
     F.a = F.f = P.md = 0;
   });
   document.addEventListener('visibilitychange', () => {
