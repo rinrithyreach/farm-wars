@@ -348,8 +348,12 @@ h2,
   flex-wrap: wrap-reverse;
   gap: 8px 6px;
 }
+#weps {
+  scrollbar-width: none;
+}
 .set button {
   position: relative;
+  flex: none;
   width: 50px;
   height: 54px;
   border-radius: 13px;
@@ -423,7 +427,8 @@ h2,
 #act button.dn {
   transform: translateY(3px);
 }
-@media (max-width: 640px) {
+/* Tall phones: seeds down the left side, items and weapons down the right. */
+@media (max-width: 640px) and (min-height: 481px), (max-width: 500px) {
   #top {
     grid-template-columns: auto 1fr auto;
   }
@@ -447,12 +452,19 @@ h2,
     left: 10px;
     top: 150px;
   }
-  /* Ends above the round buttons and goes on in a second column. */
+  /* Ends above the round buttons; a long list scrolls. */
   #weps {
-    right: 10px;
+    right: 6px;
+    top: 120px;
+    bottom: 124px;
+    padding: 4px 4px 8px;
+    flex-wrap: nowrap;
+    overflow: hidden auto;
+    touch-action: pan-y;
+  }
+  #use {
+    right: 66px;
     top: 124px;
-    bottom: 126px;
-    gap: 6px 8px;
   }
   .set button {
     width: 46px;
@@ -482,6 +494,14 @@ h2,
   }
   .set {
     gap: 6px 5px;
+  }
+  #weps {
+    max-width: 100%;
+    margin: -4px;
+    padding: 4px 4px 7px;
+    flex-wrap: nowrap;
+    overflow: auto hidden;
+    touch-action: pan-x;
   }
   .set button {
     width: 40px;
@@ -801,4 +821,65 @@ input {
   border-radius: 50%;
   margin-right: 9px;
   vertical-align: -1px;
+}
+/* Small phones held sideways: the bottom has room for two rows only, so the items go up the right side. */
+@media (min-width: 501px) and (max-width: 640px) and (max-height: 480px) {
+  #skip {
+    top: 60px;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  #ban {
+    font-size: 25px;
+  }
+  #bars {
+    max-width: calc(100% - 202px);
+  }
+  #use {
+    position: fixed;
+    right: 12px;
+    top: 66px;
+    flex-direction: column;
+  }
+}
+/* Very small windows: the tall layout, squeezed. */
+@media (max-width: 500px) and (max-height: 480px) {
+  #skip {
+    position: static;
+  }
+  #seeds,
+  #weps {
+    max-width: none;
+    margin: 0;
+    padding: 4px;
+    flex-wrap: nowrap;
+    overflow: hidden auto;
+    touch-action: pan-y;
+    scrollbar-width: none;
+  }
+  #seeds {
+    left: 6px;
+    top: 112px;
+    bottom: 8px;
+  }
+  #weps {
+    bottom: 100px;
+  }
+}
+/* The narrowest phones: the middle sign makes room for the shop button. */
+@media (max-width: 350px) {
+  #money {
+    font-size: 16px;
+  }
+  #ph .chip {
+    min-width: 90px;
+    padding-inline: 8px;
+  }
+  #ph b {
+    font-size: 15px;
+  }
+  #skip {
+    padding: 4px 6px;
+    font-size: 14px;
+  }
 }
