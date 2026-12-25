@@ -3,7 +3,7 @@
 A Khmer farm-defence game for phone and computer. Farm by day, defend by night, alone or with up to three friends.
 
 - **Accounts**: a name and a password, nothing else.
-- **Autosave**: the farm is saved to the account every few seconds during the day, and continues on any device.
+- **Autosave**: the farm is saved to the account every few seconds, day and night, and continues on any device.
 - **Co-op**: open a room, share the 6-digit code or the link, and up to 4 players work on the host's farm.
 
 ## Play

@@ -51,7 +51,12 @@ const Net = (() => {
       return;
     }
     N.online = true;
-    if (auth.currentUser) await enter().catch(() => (N.user = null));
+    // One lost answer must not make a signed-in player look signed out, and play on without the account.
+    const again = (e) => (e.code === 'offline' || e.code === 'server' ? sleep(1000).then(() => enter()) : Promise.reject(e));
+    if (auth.currentUser)
+      await enter()
+        .catch(again)
+        .catch(() => (N.user = null));
   }
 
   /** Names may use any script. Returns null when the name is not acceptable. */
@@ -136,7 +141,7 @@ const Net = (() => {
     // Another tab may have signed out, or signed in as somebody else.
     if (!auth.currentUser || auth.currentUser.uid !== id) throw fault('signed_out');
     try {
-      return await auth.currentUser.getIdToken();
+      return (pass = await auth.currentUser.getIdToken());
     } catch (e) {
       throw fault(e.code === 'auth/network-request-failed' ? 'offline' : 'signed_out');
     }
@@ -166,7 +171,7 @@ const Net = (() => {
     busy = null,
     timer = 0,
     wait = 0,
-    pass = ''; // last token, for the save that is sent while the page closes
+    pass = ''; // newest token, for the save that is sent while the page closes
   // Every save is also kept in this browser until Firebase confirms it, so nothing is lost offline.
   const key = () => 'psok:' + N.user.id;
   const cached = () => {
@@ -220,8 +225,7 @@ const Net = (() => {
     if (N.state === 'ok') setState('wait');
     let e = null;
     try {
-      pass = await token(who.id);
-      await ask(place(`saves/${who.id}`, pass, '&print=silent'), { method: 'PUT', body: JSON.stringify(record(busy)) });
+      await write(`saves/${who.id}`, record(busy), who.id);
     } catch (x) {
       e = x.code === 'denied' ? await refused(who, busy).catch((y) => y) : x;
     }
@@ -263,8 +267,9 @@ const Net = (() => {
   function flush() {
     const p = next || busy;
     if (!N.user || !p || !pass || N.state === 'conflict' || N.state === 'auth') return;
-    const url = place(`saves/${N.user.id}`, pass, '&print=silent');
-    fetch(url, { method: 'PUT', body: JSON.stringify(record(p)), keepalive: true }).catch(() => {});
+    // A PUT needs a permission check first (CORS), and a closing page has no time for that. A plain POST does not.
+    const url = place(`saves/${N.user.id}`, pass, '&print=silent&x-http-method-override=PUT');
+    fetch(url, { method: 'POST', body: JSON.stringify(record(p)), keepalive: true }).catch(() => {});
   }
   /** The player accepted the newer farm from the other device. */
   const accept = () => setState('ok');

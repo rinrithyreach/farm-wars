@@ -3638,10 +3638,45 @@ ${r.players.map((p) => `<div class="row"><span><i class="dot" style="background:
   /* ---------- រក្សាទុក និងចាប់ផ្ដើម ---------- */
   let snap = null,
     svT = 0;
-  const pack = () => JSON.parse(JSON.stringify({ ...S, hp: P.hp, wep: P.wep, seed: P.seed }));
-  function save() {
-    if (visiting || S.ph !== 'day' || S.lives <= 0) return;
-    snap = pack();
+  // A night is saved as it stands: nt = { q: animals still to come, b: animals on the farm, ch and the rest: the tally }.
+  const pack = () =>
+    JSON.parse(
+      JSON.stringify({
+        ...S,
+        hp: P.down > 0 ? 50 : P.hp,
+        wep: P.wep,
+        seed: P.seed,
+        nt:
+          S.ph === 'night'
+            ? {
+                q: queue.map((q) => [AK.indexOf(q.k), r1(q.at)]),
+                b: beasts.map((a) => [
+                  AK.indexOf(a.k),
+                  round(a.x),
+                  round(a.y),
+                  r1(a.hp),
+                  a.full,
+                  r1(max(0, a.ang)),
+                  a.got ? CK.indexOf(a.got) : -1,
+                  a.out ? 1 : 0,
+                  a.diz ? 1 : 0,
+                ]),
+                ch: rep.ch,
+                sum: rep.b,
+                lost: rep.lost,
+              }
+            : undefined,
+      }),
+    );
+  // tick = the regular autosave, which has nothing to send while the farm stands still.
+  function save(tick) {
+    if (visiting || S.lives <= 0) return;
+    const s = pack(),
+      j = JSON.stringify(s);
+    if (tick && j === JSON.stringify(snap)) return;
+    // The account takes 40000 characters. A night too big for that keeps its last save.
+    if (s.nt && j.length > 39000) return;
+    snap = s;
     if (Net.user) return Net.push(snap);
     try {
       localStorage.setItem('psok', JSON.stringify(snap));
@@ -3695,6 +3730,32 @@ ${r.players.map((p) => `<div class="row"><span><i class="dot" style="background:
       h: num(p && p.h, 0, 20),
     }));
     o.fhp = Array.isArray(s.fhp) ? s.fhp.slice(0, 200).map((h) => num(h, 0, FHP[o.fence])) : [];
+    const nt = o.ph === 'night' && s.nt;
+    if (nt && typeof nt === 'object') {
+      const known = ([k]) => typeof k === 'number' && !!AK[k];
+      o.nt = {
+        q: list(nt.q, 5000)
+          .filter(known)
+          .map(([k, at]) => [k, num(at, 0, NIGHT)]),
+        b: list(nt.b, 5000)
+          .filter(known)
+          .map(([k, x, y, hp, full, ang, got, out, diz]) => [
+            k,
+            num(x, -90, WW + 90),
+            num(y, 0, WH + 90),
+            num(hp, 0.1, 1e6),
+            floor(num(full, 1, 9)),
+            num(ang, 0, 5),
+            floor(num(got, -1, CK.length - 1)),
+            out ? 1 : 0,
+            diz ? 1 : 0,
+          ]),
+        ch: {},
+        sum: num(nt.sum),
+        lost: floor(num(nt.lost, 0, 1e6)),
+      };
+      for (const k of AK) if (nt.ch && num(nt.ch[k]) > 0) o.nt.ch[k] = floor(num(nt.ch[k], 0, 1e6));
+    }
     return o;
   }
   const alive = (s) => (s && s.lives > 0 ? s : null);
@@ -3708,7 +3769,10 @@ ${r.players.map((p) => `<div class="row"><span><i class="dot" style="background:
   const load = () => (Net.user ? alive(clean(Net.save)) : local());
   function begin(s) {
     S = Object.assign(fresh(), s || {});
-    if (S.t > DAY - 12) S.t = DAY - 12;
+    const nt = S.nt,
+      dark = S.ph === 'night';
+    delete S.nt;
+    if (!dark && S.t > DAY - 12) S.t = DAY - 12;
     P.hp = S.hp;
     P.wep = S.wep;
     P.seed = S.seed;
@@ -3718,7 +3782,24 @@ ${r.players.map((p) => `<div class="row"><span><i class="dot" style="background:
     }
     tell('n');
     enter();
-    banner(`ថ្ងៃទី ${km(S.day)}`);
+    if (dark) resume(nt);
+    banner(`${dark ? 'យប់' : 'ថ្ងៃ'}ទី ${km(S.day)}`);
+  }
+  // បន្តយប់ដែលបានរក្សាទុក
+  function resume(nt) {
+    nf = 1;
+    if (!nt) {
+      S.t = 0;
+      queue = wave(S.day);
+      return;
+    }
+    queue = nt.q.map(([k, at]) => ({ k: AK[k], at }));
+    for (const [k, x, y, hp, full, ang, got, out, diz] of nt.b) {
+      spawn(AK[k]);
+      const a = beasts[beasts.length - 1];
+      Object.assign(a, { x, y, hp: min(hp, a.mh), full, ang, got: CK[got] || '', out, diz });
+    }
+    rep = { ch: { ...nt.ch }, b: nt.sum, lost: nt.lost };
   }
   // ចូលទៅក្នុងចម្ការ S ពីដំបូង
   function enter() {
@@ -3950,10 +4031,10 @@ ${r.players.map((p) => `<div class="row"><span><i class="dot" style="background:
         else if (S.lives > 0) step(dt);
         music(dt);
         fx(dt);
-        if ((svT += dt) > 5) {
-          svT = 0;
-          save();
-        }
+      }
+      if ((svT += dt) > 5) {
+        svT = 0;
+        save(1);
       }
       if (hosting()) cast(dt);
       if (Net.room) freshen(dt);
