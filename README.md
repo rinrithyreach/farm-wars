@@ -2,7 +2,7 @@
 
 A Khmer farm-defence game for phone and computer. Farm by day, defend by night, alone or with up to three friends.
 
-- **Two characters**: play as Uncle Sok (ពូសុខ) or Aunt Sokha (មីងសុខា).
+- **Six characters**: Uncle Sok (ពូសុខ), Aunt Sokha (មីងសុខា), Grandpa Meas (តាមាស), Chantha (ចន្ទា), the boxer Virak (វីរៈ) and the dancer Apsara (អប្សរា).
 - **Accounts**: a name and a password, nothing else.
 - **Autosave**: the farm is saved to the account every few seconds, day and night, and continues on any device.
 - **Co-op**: open a room, share the 6-digit code or the link, and up to 4 players work on the host's farm.

@@ -134,33 +134,35 @@ h2,
 #pk {
   display: block;
   color: #fff;
-  margin-bottom: 4px;
+  margin-bottom: 6px;
   text-shadow:
     0 2px 0 var(--deep),
     0 0 8px var(--deep);
 }
+#pn {
+  display: inline-block;
+  padding: 0 11px;
+  border-radius: 10px;
+  background: #fff;
+  color: var(--deep);
+  text-shadow: none;
+}
 #pick div {
-  display: flex;
-  gap: 12px;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 62px));
+  gap: 8px;
 }
 #pick button {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 60px;
-  padding: 4px 16px 4px 6px;
-  border-radius: 16px;
+  padding: 3px;
+  border-radius: 14px;
   background: #ffffffd9;
-  color: var(--ink);
-  font-size: 17px;
-  font-weight: 700;
-  white-space: nowrap;
   box-shadow: 0 3px 0 #0003;
 }
 #pick canvas {
-  width: 52px;
-  height: 52px;
-  border-radius: 12px;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 11px;
   background: #dff0d3;
 }
 #pick button[aria-pressed='true'] {
@@ -197,20 +199,23 @@ h2,
   #title p {
     font-size: 15px;
   }
-  #pk {
-    display: none;
-  }
   #pick {
+    display: flex;
+    align-items: center;
+    gap: 12px;
     margin-top: 8px;
   }
-  #pick button {
-    min-height: 46px;
-    padding: 3px 14px 3px 4px;
-    font-size: 16px;
+  /* Only the name, next to the pictures. */
+  #pk {
+    order: 1;
+    margin: 0;
   }
-  #pick canvas {
-    width: 40px;
-    height: 40px;
+  #pk span:first-child {
+    display: none;
+  }
+  #pick div {
+    grid-template-columns: repeat(6, 46px);
+    gap: 7px;
   }
   #go {
     gap: 8px 10px;
