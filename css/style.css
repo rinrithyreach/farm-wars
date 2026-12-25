@@ -337,12 +337,16 @@ h2,
   position: absolute;
   left: 12px;
   bottom: max(14px, env(safe-area-inset-bottom));
+  /* Leaves room for the round buttons: a full bag takes two rows. */
+  max-width: calc(100% - 232px);
   display: flex;
-  gap: 16px;
+  flex-wrap: wrap-reverse;
+  gap: 10px 16px;
 }
 .set {
   display: flex;
-  gap: 6px;
+  flex-wrap: wrap-reverse;
+  gap: 8px 6px;
 }
 .set button {
   position: relative;
@@ -443,9 +447,12 @@ h2,
     left: 10px;
     top: 150px;
   }
+  /* Ends above the round buttons and goes on in a second column. */
   #weps {
     right: 10px;
     top: 124px;
+    bottom: 126px;
+    gap: 6px 8px;
   }
   .set button {
     width: 46px;
@@ -464,6 +471,9 @@ h2,
   #hint {
     top: auto;
     bottom: 84px;
+  }
+  #hud:has(#weps button:nth-child(4)) #hint {
+    bottom: 142px;
   }
   #skip {
     position: absolute;
