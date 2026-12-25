@@ -88,7 +88,16 @@ const Net = (() => {
     if (neu && (password.length < 8 || password.length > 128)) throw fault('bad_password');
     try {
       const mail = await address(name);
-      await A[neu ? 'createUserWithEmailAndPassword' : 'signInWithEmailAndPassword'](auth, mail, password);
+      const login = () => A.signInWithEmailAndPassword(auth, mail, password);
+      if (!neu) await login();
+      else
+        await A.createUserWithEmailAndPassword(auth, mail, password).catch(async (e) => {
+          if (e.code !== 'auth/email-already-in-use') throw e;
+          // It may be the player's own account, left half-made by an earlier try: then the password fits.
+          await login().catch((x) => {
+            throw CODES[x.code] === 'bad_login' ? e : x;
+          });
+        });
     } catch (e) {
       if (!CODES[e.code]) console.error(e);
       throw fault(CODES[e.code] || 'server');
