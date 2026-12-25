@@ -6,46 +6,36 @@ A Khmer farm-defence game for phone and computer. Farm by day, defend by night, 
 - **Autosave**: the farm is saved to the account every few seconds during the day, and continues on any device.
 - **Co-op**: open a room, share the 6-digit code or the link, and up to 4 players work on the host's farm.
 
-## Run it
+## Play
 
-Needs [Node.js](https://nodejs.org) 22.13 or newer.
+The game is plain HTML, CSS and JavaScript with nothing to build. Open `index.html`, or publish the folder on GitHub Pages or any other static host.
 
-```
-npm install
-npm start
-```
+Accounts, saves and rooms run on [Firebase](https://firebase.google.com) (Authentication and Realtime Database). If Firebase cannot be reached, the game still runs and saves in the browser.
 
-Open http://localhost:8080. Friends on the same Wi-Fi use the other address that `npm start` prints.
+## Use your own Firebase project
 
-Opening `index.html` directly also works, without accounts or co-op. That version saves in the browser only.
+1. Create a project and turn on **Authentication → Sign-in method → Email/Password**. Players only see a name: the game makes up the email address.
+2. Create a **Realtime Database** in locked mode.
+3. Replace all the text in **Realtime Database → Rules** with [`database.rules.json`](database.rules.json) and publish it. Do this again whenever the file changes.
+4. Put the project's web config in `CONFIG` at the top of [`js/net.js`](js/net.js).
 
-## Settings
-
-Set these as environment variables.
-
-| Name | Default | Meaning |
-| --- | --- | --- |
-| `PORT` | `8080` | Port to listen on |
-| `DATA_DIR` | `./data` | Folder for the database with accounts and saves |
-| `TRUST_PROXY` | `0` | Number of reverse proxies in front of the server. Set it on a hosting service, or all players share one login limit |
-
-## Putting it online
-
-The game needs a host that runs Node.js. GitHub Pages only serves files, so there the game runs without accounts or co-op.
-
-1. Use a host with a **persistent disk** and point `DATA_DIR` at it. Without one, every restart deletes all accounts.
-2. Serve it over **https**, so passwords are encrypted on the way.
-3. Run a single copy of the server. Rooms are kept in memory.
-
-Back up the `data` folder. It is in `.gitignore` because it holds the players' accounts: never commit it.
+The `apiKey` in that config is not a secret. It only says which project to use, and the rules decide what each player may read and write. Never commit a service account key.
 
 ## How it works
 
 | Path | Contents |
 | --- | --- |
 | `js/game.js` | The game: rules, drawing, sound, menus, co-op sync |
-| `js/net.js` | Browser side of accounts, autosave and rooms |
-| `server/` | Web server, accounts, SQLite database, rooms |
-| `test/` | Server tests, run with `npm test` |
+| `js/net.js` | Accounts, autosave and rooms on Firebase |
+| `database.rules.json` | Who may read and write what |
+| `test/` | Tests for those rules |
 
-In co-op the host's browser runs the farm and the server passes messages between players. The farm waits while the host's tab is in the background, and the room closes when the host leaves.
+In co-op the host's browser runs the farm and Firebase passes messages between players. The farm waits while the host's tab is in the background, and the room closes when the host leaves.
+
+## Test the rules
+
+```
+npm test
+```
+
+This starts the Firebase emulator, so it needs Node.js and Java 21 or newer. It never touches the real project.

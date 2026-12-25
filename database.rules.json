@@ -1,0 +1,78 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+
+    "users": {
+      "$uid": {
+        // A name is written once, when the account is made.
+        ".read": "auth.uid === $uid",
+        ".write": "auth.uid === $uid && !data.exists() && newData.exists()",
+        ".validate": "newData.hasChildren(['name'])",
+        "name": { ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 40 && !newData.val().contains('<')" },
+        "$other": { ".validate": false }
+      }
+    },
+
+    "saves": {
+      "$uid": {
+        // A page may only save on top of the farm it loaded (base), or on top of its own last save (sid).
+        // An old tab or a second device can therefore never overwrite newer progress.
+        ".read": "auth.uid === $uid",
+        ".write": "auth.uid === $uid && newData.exists() && (data.exists() ? newData.child('rev').val() > data.child('rev').val() && (newData.child('base').val() === data.child('rev').val() || newData.child('sid').val() === data.child('sid').val()) : newData.child('base').val() === 0)",
+        ".validate": "newData.hasChildren(['data', 'rev', 'base', 'sid', 'best'])",
+        "data": { ".validate": "newData.isString() && newData.val().length < 40000" },
+        "rev": { ".validate": "newData.isNumber() && newData.val() > 0" },
+        "base": { ".validate": "newData.isNumber() && newData.val() >= 0" },
+        "sid": { ".validate": "newData.isString() && newData.val().matches(/^[0-9a-f]{24}$/)" },
+        "best": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 10000 && (!data.exists() || newData.val() >= data.val())" },
+        "$other": { ".validate": false }
+      }
+    },
+
+    "rooms": {
+      "$code": {
+        // The host owns the room. Guests may only announce themselves and send their own moves.
+        ".write": "auth !== null && $code.matches(/^[1-9][0-9]{5}$/) && (data.exists() ? data.child('host').val() === auth.uid : true) && (!newData.exists() || newData.child('host').val() === auth.uid)",
+        ".validate": "newData.hasChildren(['host'])",
+        "host": {
+          ".read": "auth !== null",
+          ".validate": "newData.isString()"
+        },
+        "members": {
+          ".read": "data.parent().child('host').val() === auth.uid",
+          "$uid": {
+            ".read": "auth.uid === $uid",
+            ".write": "auth.uid === $uid && (!newData.exists() || newData.parent().parent().child('host').exists())",
+            ".validate": "newData.hasChildren(['name', 'sid'])",
+            "name": { ".validate": "newData.val() === root.child('users').child($uid).child('name').val()" },
+            "sid": { ".validate": "newData.isString() && newData.val().length < 40" },
+            "$other": { ".validate": false }
+          }
+        },
+        "seats": {
+          "$uid": {
+            ".read": "auth.uid === $uid",
+            ".validate": "newData.isNumber()"
+          }
+        },
+        "roster": {
+          ".read": "auth !== null && data.parent().child('seats').child(auth.uid).val() > 0",
+          ".validate": "newData.isString() && newData.val().length < 2000"
+        },
+        "down": {
+          ".read": "auth !== null && data.parent().child('seats').child(auth.uid).val() > 0",
+          ".validate": "newData.isString() && newData.val().length < 100000"
+        },
+        "up": {
+          ".read": "data.parent().child('host').val() === auth.uid",
+          "$uid": {
+            ".write": "auth.uid === $uid && data.parent().parent().child('seats').child($uid).val() > 0",
+            ".validate": "newData.isString() && newData.val().length < 8000"
+          }
+        },
+        "$other": { ".validate": false }
+      }
+    }
+  }
+}

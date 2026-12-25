@@ -1651,7 +1651,7 @@
     const ok = work(i, k, P.seed);
     P.ac = ok ? 0.13 : 0.6;
     if (visiting && ok) {
-      keep[i] = clock + 0.6;
+      keep[i] = clock + 3;
       Net.send({ k: 'f', i, d: k, s: P.seed });
     }
   }
@@ -3063,6 +3063,7 @@
     host_left: 'ម្ចាស់ចម្ការបានបិទបន្ទប់',
     replaced: 'គណនីនេះបានចូលលេងនៅកន្លែងផ្សេង',
     lost: 'ដាច់ការតភ្ជាប់ជាមួយបន្ទប់',
+    silent: 'ម្ចាស់ចម្ការមិនទាន់ឆ្លើយតប សូមព្យាយាមម្ដងទៀត',
   };
   const why = (c) => ERR[c] || ERR.server;
   const saved = () =>
@@ -3210,7 +3211,10 @@ ${r.players.map((p) => `<div class="row"><span><i class="dot" style="background:
       const r = Net.room;
       P.id = r.me;
       full = 1;
-      if (!r.host) return fresh && busy('កំពុងចូលទៅចម្ការរបស់មិត្ត…', 1);
+      if (!r.host) {
+        Net.send({ k: 'hi' });
+        return fresh && busy('កំពុងចូលទៅចម្ការរបស់មិត្ត…', 1);
+      }
       roll();
       if (!fresh) return;
       if (mode === 'title') begin(load() || snap);
@@ -3288,9 +3292,10 @@ ${r.players.map((p) => `<div class="row"><span><i class="dot" style="background:
   }
 
   /* ---------- ម្ចាស់ចម្ការផ្ញើ មិត្តទទួល ---------- */
-  // The host's page runs the farm. 15 times a second it sends where everything is; the farm itself
-  // (plots, money, fences) goes out when it changes. Guests move and swing on their own screens at once
-  // and ask the host for everything else.
+  // The host's page runs the farm. 10 times a second it sends where everything is; the farm itself
+  // (plots, money, fences) goes out when it changes. Guests move, swing and let crops grow on their own
+  // screens at once and ask the host for everything else.
+  const SEND = 1 / 10;
   const AK = Object.keys(ANI),
     WK = Object.keys(WEP),
     CK = Object.keys(CROP);
@@ -3300,14 +3305,15 @@ ${r.players.map((p) => `<div class="row"><span><i class="dot" style="background:
     heard = 0, // ពេលដែលទទួលដំណឹងចុងក្រោយពីម្ចាស់ចម្ការ
     want = '', // អាវុធដែលទើបទិញ
     moveT = 0,
+    moved = '',
     keep = {}; // ឡូត៍ដែលទើបធ្វើ រង់ចាំម្ចាស់ចម្ការបញ្ជាក់
   const r1 = (v) => round(v * 10) / 10;
   function cast(dt) {
-    if (!EV) return;
+    if (!EV || !Net.clear()) return;
     castT -= dt;
     farmT -= dt;
     if (castT > 0 && !full) return;
-    castT = 1 / 15;
+    castT = SEND;
     const d = {
       t: r1(S.t),
       p: S.ph === 'night' ? 1 : 0,
@@ -3345,7 +3351,12 @@ ${r.players.map((p) => `<div class="row"><span><i class="dot" style="background:
         fhp: S.fhp.map(r1),
         plots: S.plots.map((p) => ({ c: p.c, g: round(p.g * 1000) / 1000, w: r1(max(0, p.w)), h: r1(p.h) })),
       };
-      const j = JSON.stringify([{ ...s, t: 0 }, traps.length]);
+      // Growing crops and nibbled fences alone are not news: every guest can work those out.
+      const j = JSON.stringify([
+        { ...s, t: 0, hp: 0, plots: 0, fhp: S.fhp.map((h) => Math.ceil(h / 4)) },
+        S.plots.map((p) => [p.c, p.w > 0, p.g >= 1, Math.ceil(p.h / 4)]),
+        traps.length,
+      ]);
       if (full || j !== farm || farmT < -2) {
         farm = j;
         farmT = 0.22;
@@ -3360,7 +3371,9 @@ ${r.players.map((p) => `<div class="row"><span><i class="dot" style="background:
   }
   // ម្ចាស់ចម្ការទទួលការស្នើពីមិត្ត h
   function order(h, d) {
-    if (!h) return;
+    if (!h || !d) return;
+    // A guest has just arrived or come back and needs the whole farm.
+    if (d.k === 'hi') return void (full = 1);
     if (d.k === 'm' || d.k === 'a') {
       h.tx = num(d.x, 24, WW - 24);
       h.ty = num(d.y, HZ + 60, WH - 14);
@@ -3381,6 +3394,7 @@ ${r.players.map((p) => `<div class="row"><span><i class="dot" style="background:
       return;
     }
     who = h.id;
+    farm = ''; // answer with the real farm even if the wish cannot be granted
     if (d.k === 'f') {
       const p = Number.isInteger(d.i) && S.plots[d.i];
       if (p && d.d === 'plant' && !p.c && has(CROP, d.s) && CROP[d.s].d <= S.day) work(d.i, 'plant', d.s);
@@ -3419,8 +3433,18 @@ ${r.players.map((p) => `<div class="row"><span><i class="dot" style="background:
         o.y += (o.ty - o.y) * q;
       }
     fly(dt);
-    if ((moveT -= dt) <= 0) {
-      moveT = 1 / 15;
+    for (const p of S.plots)
+      if (p.c) {
+        // Ripe only when the host says so.
+        if (p.g < 1) p.g = min(0.99, p.g + (dt / CROP[p.c].g) * (p.w > 0 ? 2 : 1));
+        p.w = max(0, p.w - dt);
+      }
+    // Standing still needs no news, only a sign of life now and then.
+    moveT -= dt;
+    const k = [round(P.x), round(P.y), P.d, P.mv, P.wep].join();
+    if (moveT <= 0 && (k !== moved || moveT < -2)) {
+      moveT = SEND;
+      moved = k;
       sendMove();
     }
   }
@@ -3432,7 +3456,14 @@ ${r.players.map((p) => `<div class="row"><span><i class="dot" style="background:
       if (!s) return;
       const first = !visiting,
         key = S.own.length + '/' + S.day;
-      if (!first && s.land === S.land) for (const i in keep) if (keep[i] > clock) s.plots[i] = S.plots[i];
+      // Our own work shows at once. Older news from the host must not undo it, until he confirms or time is up.
+      if (!first && s.land === S.land)
+        for (const i in keep) {
+          const a = S.plots[i],
+            b = s.plots[i];
+          if (keep[i] < clock || (a.c === b.c && a.w > 0 === b.w > 0)) delete keep[i];
+          else s.plots[i] = a;
+        }
       if (first || s.land !== S.land) keep = {};
       if (first) {
         visiting = 1;
