@@ -318,6 +318,7 @@
     ox: 0,
     armor: 0,
     sharp: 0,
+    skin: 0,
     tut: 0,
     chased: 0,
     earned: 0,
@@ -601,9 +602,92 @@
     ['#2f8a3c', '#4aa757'],
     ['#8a3fa8', '#a45cc2'],
   ];
-  function farmer(t, mv, wp, ang, big, wr = 0, kr = KR[0]) {
+  // តួអង្គដែលអាចជ្រើស៖ P.sk = លេខក្នុងបញ្ជីនេះ
+  const SK = [
+    { n: 'ពូសុខ', i: 'sok' },
+    { n: 'មីងសុខា', i: 'sokha' },
+  ];
+  // ដៃកាន់អាវុធ
+  function arm(wp, ang, wr, sleeve, hand) {
+    X.save();
+    X.translate(8, -29);
+    X.rotate(ang);
+    ln(
+      [
+        [0, 0],
+        [11, 0],
+      ],
+      6.5,
+      sleeve,
+    );
+    X.translate(13, 0);
+    X.rotate(wr);
+    if (wp) weapon(wp);
+    el(0, 0, 4, 4, hand);
+    X.restore();
+  }
+  // មីងសុខា៖ ក្រមាជួតក្បាល ផ្កាចំប៉ី និងសំពត់
+  function auntie(s, b, wp, ang, wr, kr) {
+    el(-3 + s * 5, -1.5, 5.2, 2.8, '#b87848');
+    el(6 - s * 5, -1.5, 5.2, 2.8, '#dda06c');
+    X.save();
+    X.translate(0, -b);
+    // សក់ និងជាយក្រមាខាងក្រោយ
+    pa('M-6,-52 Q-18,-46 -16,-33 Q-15,-25 -18,-20 Q-9,-19 -7,-28 L-4,-40Z', '#2a1712');
+    pa('M-9,-50 Q-19,-50 -22,-41 L-16.5,-41.5 L-16,-36 Q-12,-42 -8,-45Z', kr[1]);
+    ln(
+      [
+        [-7, -29],
+        [-12, -19],
+      ],
+      6,
+      '#dc8b9f',
+    );
+    el(-12.4, -17, 3.4, 3.4, '#b87848');
+    // សំពត់
+    const h = s * 1.6;
+    pa(`M-9.6,-18 Q0,-14 10,-18 L${13 + h},-3.6 Q${1 + h},-0.6 ${-12 + h},-3.6Z`, '#4b2a6e');
+    pa(`M-9.6,-18 L-3,-16.4 Q-6,-9 ${-5 + h},-2.2 L${-12 + h},-3.6Z`, '#371d54');
+    pa(`M${-11.6 + h * 0.8},-6.4 Q${1 + h * 0.8},-3.4 ${12.4 + h * 0.8},-6.4 L${13 + h},-3.6 Q${1 + h},-0.6 ${-12 + h},-3.6Z`, '#ffc93c');
+    for (const [x, y] of [
+      [-6, -12],
+      [0, -11],
+      [6, -12],
+      [-3, -8],
+      [3.4, -7.8],
+      [9, -8.6],
+    ])
+      el(x + h * 0.5, y, 0.9, 0.9, '#ffdf8a');
+    // អាវ
+    pa('M-9.6,-33 Q0,-37.6 10,-33 Q9,-26 10.6,-17.4 Q0,-13 -10.2,-17.4 Q-8.4,-26 -9.6,-33Z', '#f8b9c6');
+    pa('M-9.6,-33 L-3,-35 Q-6,-26 -4,-16 L-10.2,-17.4 Q-8.4,-26 -9.6,-33Z', '#dc8b9f');
+    pa('M-2,-35.4 Q3,-29.6 8,-34.4 L6.4,-35.6 Q3,-33 0,-36Z', '#fff3e6');
+    for (const y of [-28, -24, -20]) el(3.6, y, 0.9, 0.9, '#fff3e6');
+    // មុខ
+    el(1, -44, 11, 10.4, '#dda06c');
+    pa('M-10,-45 Q-9.6,-34 1,-33.6 Q-5,-38 -5,-47Z', '#b87848');
+    pa('M-10.4,-46 Q-12,-36 -7,-33.4 Q-5.4,-39 -4.4,-46Z', '#2a1712');
+    el(3.4, -43.4, 1.7, 2.3, '#2a1408');
+    el(9, -43.4, 1.5, 2.3, '#2a1408');
+    pa('M1.2,-45 Q3,-46.8 5.2,-45.2 M1.6,-44.8 L0.2,-45.8 M7.6,-45.4 Q9.2,-46.8 10.8,-45', 0, '#2a1408', 1.1);
+    pa('M1.6,-48.4 Q3.4,-49.6 5.2,-48.8 M7.8,-48.8 Q9.2,-49.6 10.6,-48.6', 0, '#3a1d0c', 1);
+    el(1.4, -40.2, 2, 1.3, '#e8857a88');
+    el(10.2, -40.2, 1.4, 1.3, '#e8857a88');
+    pa('M4.4,-38.4 Q6.6,-39.6 8.8,-38.4 Q6.6,-35.8 4.4,-38.4Z', '#c2394a');
+    // ក្រមាជួតក្បាល
+    pa('M-11.4,-46.4 Q-14,-58.6 -1,-59.4 Q13.4,-60 12.6,-48.4 Q5,-53.4 -2,-51 Q-7,-49.6 -11.4,-46.4Z', kr[0]);
+    pa('M-11.4,-46.4 Q-14,-58.6 -1,-59.4 Q-7,-56 -7.4,-48.8Z', '#0002');
+    pa('M-9,-57 Q-1,-55.6 12,-54.6 M-12.4,-51.6 Q-3,-55 12.6,-51 M-5,-59 Q-4,-55 -5.4,-49.8 M1.4,-59.6 L1,-51.6 M7.4,-58 L7,-51.6', 0, '#ffffffcc', 1.2);
+    // ផ្កាចំប៉ី
+    for (let i = 0; i < 5; i++) el(-8.6 + cos(i * 1.257) * 2.5, -47.4 + sin(i * 1.257) * 2.5, 2, 2, '#fffaf0');
+    el(-8.6, -47.4, 1.6, 1.6, '#ffc93c');
+    arm(wp, ang, wr, '#f8b9c6', '#dda06c');
+    X.restore();
+  }
+  function farmer(t, mv, wp, ang, big, wr = 0, kr = KR[0], sk = 0) {
     const s = mv ? sin(t * 13) : 0,
       b = mv ? abs(s) * 2 : sin(t * 2.4) * 0.7;
+    if (sk) return auntie(s, b, wp, ang, wr, kr);
     ln(
       [
         [-5, -14],
@@ -677,22 +761,7 @@
     pa('M-10,-51 Q-9,-63 1,-63 Q-4,-58 -4,-49.6Z', '#cfa24a');
     pa('M-10,-52.4 Q1,-48.6 11.4,-52.4 L11.2,-55 Q1,-51.4 -9.6,-55Z', kr[0]);
     X.restore();
-    X.save();
-    X.translate(8, -29);
-    X.rotate(ang);
-    ln(
-      [
-        [0, 0],
-        [11, 0],
-      ],
-      6.5,
-      '#ffffff',
-    );
-    X.translate(13, 0);
-    X.rotate(wr);
-    if (wp) weapon(wp);
-    el(0, 0, 4, 4, '#c98a56');
-    X.restore();
+    arm(wp, ang, wr, '#ffffff', '#c98a56');
     X.restore();
   }
   const legs = (xs, L, w, c, t, mv, a = 4) =>
@@ -1793,7 +1862,7 @@
     lg = LC.getContext('2d');
 
   /* ---------- ពិភពហ្គេម ---------- */
-  // ពូសុខម្នាក់៖ hp ឈាម · wep អាវុធកាន់ · seed ពូជដែលរើស · down វិនាទីសន្លប់ · id លេខក្នុងបន្ទប់ (០ ពេលលេងម្នាក់ឯង)
+  // ពូសុខម្នាក់៖ hp ឈាម · wep អាវុធកាន់ · seed ពូជដែលរើស · down វិនាទីសន្លប់ · id លេខក្នុងបន្ទប់ (០ ពេលលេងម្នាក់ឯង) · sk តួអង្គ
   const hero = (id = 0) => ({
     id,
     x: FX,
@@ -1809,10 +1878,15 @@
     wep: 'stick',
     seed: 'rice',
     down: 0,
+    sk: 0,
   });
   const P = hero(), // អ្នកលេងនៅលើម៉ាស៊ីននេះ
     mates = new Map(), // អ្នកលេងផ្សេងទៀតក្នុងបន្ទប់
     team = () => [P, ...mates.values()];
+  const skin = (v) => floor(num(v, 0, SK.length - 1));
+  // ឈ្មោះតួអង្គដែលកំពុងលេង សម្រាប់ដាក់ក្នុងអត្ថបទ
+  const nick = () => SK[P.sk].n,
+    named = (s) => s.replaceAll(SK[0].n, nick());
   // Set while playing on somebody else's farm. That farm must never reach our own save.
   let visiting = 0;
   const hosting = () => !visiting && !!Net.room;
@@ -3122,7 +3196,7 @@
         at(P.x, P.y, () => {
           shade(17);
           if (P.down > 0) {
-            at(-20, -8, () => farmer(t, 0, '', 0.3, 0, 0, KR[max(0, P.id - 1) % 4]), P.d, 1, PI / 2);
+            at(-20, -8, () => farmer(t, 0, '', 0.3, 0, 0, KR[max(0, P.id - 1) % 4], P.sk), P.d, 1, PI / 2);
             return;
           }
           if (P.hurt > 0 && floor(t * 18) % 2) X.globalAlpha = 0.4;
@@ -3134,7 +3208,7 @@
             ((wr = 0), (a = w.v ? atan2(sin(la), cos(la)) : atan2(sin(la), cos(la)) - 1.7 * P.sw + 0.7));
           if (w.v && P.sw > 0) a -= P.sw * 0.18;
           X.scale(P.d * 1.06, 1.06);
-          farmer(t, P.mv, P.wep, a, 0, wr, KR[max(0, P.id - 1) % 4]);
+          farmer(t, P.mv, P.wep, a, 0, wr, KR[max(0, P.id - 1) % 4], P.sk);
           if (!w.v && P.sw > 0.25) {
             X.save();
             X.translate(8, -29);
@@ -3422,7 +3496,7 @@
       fy,
       () => {
         shade(20);
-        farmer(t, 0, 'sword', 0.15, 1, -1.15 + sin(t * 2) * 0.05);
+        farmer(t, 0, 'sword', 0.15, 1, -1.15 + sin(t * 2) * 0.05, KR[0], P.sk);
       },
       fs,
     );
@@ -3590,7 +3664,9 @@
     const s = c.width / 48;
     X.scale(s, s);
     X.translate(24, 24);
-    if (CROP[k]) at(0, 2, () => fruit(k), 1.05);
+    const who = SK.findIndex((q) => q.i === k);
+    if (who >= 0) at(-1, 41, () => farmer(0, 0, '', 1.35, 1, 0, KR[0], who), 0.98);
+    else if (CROP[k]) at(0, 2, () => fruit(k), 1.05);
     else if (WEP[k]) {
       const q = { gold: 0.74, gun: 0.8, sling: 1.3, bow: 0.92, smg: 0.92, sniper: 0.62, rocket: 0.62, flame: 0.8 }[k] || 1,
         o = { gold: 22, gun: 14, sling: 7, bow: 13, sword: 17, stick: 13, smg: 9, sniper: 19, axe: 15, rocket: 14, net: 14, flame: 13 }[k];
@@ -3790,7 +3866,7 @@
   const notice = () => {
     if (visiting && (!Net.link || clock - heard > 2.5)) return 'កំពុងរង់ចាំម្ចាស់ចម្ការ…';
     if (hosting() && !Net.link) return 'ដាច់អ៊ីនធឺណិត កំពុងភ្ជាប់ទៅមិត្តវិញ…';
-    if (P.down > 0) return `ពូសុខសន្លប់ នឹងដឹងខ្លួនវិញក្នុង ${km(Math.ceil(P.down))} វិនាទី`;
+    if (P.down > 0) return `${nick()}សន្លប់ នឹងដឹងខ្លួនវិញក្នុង ${km(Math.ceil(P.down))} វិនាទី`;
     if (Net.user && !visiting && Net.state === 'err') return 'រក្សាទុកលើគណនីមិនទាន់បាន កំពុងព្យាយាមម្ដងទៀត';
     if (Net.user && !visiting && Net.state === 'auth') return 'គណនីបានចាកចេញ សូមទៅទំព័រដើម ហើយចូលគណនីម្ដងទៀត';
     return '';
@@ -3876,7 +3952,7 @@
         .sort((a, b) => a[1].p - b[1].p)
         .map(
           ([k, w]) =>
-            `<div class="it">${cv(k)}<div><b>${w.n}</b><p>${w.t}</p><span class="pw" role="img" aria-label="កម្លាំង ${km(w.pw)} ភាគរយ"><i style="width:${w.pw}%"></i></span></div>${S.own.includes(k) ? `<button class="btn w" data-e="${k}" ${P.wep === k ? 'disabled' : ''}>${P.wep === k ? 'កំពុងកាន់' : 'កាន់'}</button>` : buyB(k, w.p)}</div>`,
+            `<div class="it">${cv(k)}<div><b>${w.n}</b><p>${named(w.t)}</p><span class="pw" role="img" aria-label="កម្លាំង ${km(w.pw)} ភាគរយ"><i style="width:${w.pw}%"></i></span></div>${S.own.includes(k) ? `<button class="btn w" data-e="${k}" ${P.wep === k ? 'disabled' : ''}>${P.wep === k ? 'កំពុងកាន់' : 'កាន់'}</button>` : buyB(k, w.p)}</div>`,
         )
         .join('');
     else
@@ -3901,7 +3977,7 @@
                       : '';
           const cnt =
             d.max && d.id !== 'fence' ? ` <span style="color:#6a4a4c">${km(l)}/${km(d.max)}</span>` : '';
-          return `<div class="it">${cv(d.id === 'fence' ? 'fence' + min(3, l + 1) : d.id)}<div><b>${d.n(l)}${cnt}</b><p>${d.t(l)}</p></div>${buyB(d.id, mx ? 0 : d.p(l), full)}</div>`;
+          return `<div class="it">${cv(d.id === 'fence' ? 'fence' + min(3, l + 1) : d.id)}<div><b>${d.n(l)}${cnt}</b><p>${named(d.t(l))}</p></div>${buyB(d.id, mx ? 0 : d.p(l), full)}</div>`;
         })
         .join('');
     const T = [
@@ -3909,7 +3985,7 @@
       ['wep', 'អាវុធ'],
       ['def', 'ការពារ'],
       ['farm', 'ចម្ការ'],
-      ['self', 'ពូសុខ'],
+      ['self', nick()],
     ];
     open(
       `<header class="krama"><h2 id="bt">ផ្សារភូមិ</h2><span class="chip">${riel(S.money)}</span></header><div id="tabs" role="tablist">${T.map(([k, n]) => `<button role="tab" data-t="${k}" aria-selected="${k === tab}">${n}</button>`).join('')}</div><div id="in">${h}</div><footer>${tab === 'sell' ? `<button class="btn" data-l="all" ${total() ? '' : 'disabled'}>លក់ទាំងអស់ ${total() ? riel(total()) : ''}</button>` : ''}<button class="btn w" data-x>ត្រឡប់ទៅចម្ការ</button></footer>`,
@@ -4015,9 +4091,9 @@
       k = NEW[S.day],
       s = Object.entries(CROP).find(([a, b]) => b.d === S.day);
     open(
-      `<header class="krama"><h2 id="bt">${ft ? 'ពូសុខសន្លប់' : 'ភ្លឺហើយ!'}</h2><span class="chip">ថ្ងៃទី ${km(S.day)}</span></header><div id="in">${ft ? `<p class="note">អ្នកភូមិជួយសង្គ្រោះពូសុខទាន់។ បាត់ជីវិតមួយ និងលុយ ${riel(rep.lostM)}។</p>` : ''}
+      `<header class="krama"><h2 id="bt">${ft ? nick() + 'សន្លប់' : 'ភ្លឺហើយ!'}</h2><span class="chip">ថ្ងៃទី ${km(S.day)}</span></header><div id="in">${ft ? `<p class="note">អ្នកភូមិជួយសង្គ្រោះ${nick()}ទាន់។ បាត់ជីវិតមួយ និងលុយ ${riel(rep.lostM)}។</p>` : ''}
  <div class="row"><span>ដេញសត្វបាន</span><b>${km(c.reduce((a, b) => a + b[1], 0))} ក្បាល</b></div><div class="row"><span>រង្វាន់ពីភូមិ</span><b class="up">${riel(rep.b)}</b></div>${rep.egg ? `<div class="row"><span>លក់ពងមាន់</span><b class="up">${riel(rep.egg)}</b></div>` : ''}<div class="row"><span>ដំណាំបាត់បង់</span><b>${km(rep.lost)} ឡូត៍</b></div>
- ${s ? `<div class="new">${cv(s[0])}<div><b>ពូជថ្មី៖ ${s[1].n}</b><br>ពូជ ${riel(s[1].c)} លក់បានប្រហែល ${riel(s[1].s)}</div></div>` : ''}${k ? `<div class="new">${cv(k)}<div><b>យប់នេះ ${ANI[k].n}នឹងមក</b><br>${NT[k]}</div></div>` : ''}</div>${foot(['play', 'ធ្វើចម្ការ'], ['shop', 'ទៅផ្សារ'])}`,
+ ${s ? `<div class="new">${cv(s[0])}<div><b>ពូជថ្មី៖ ${s[1].n}</b><br>ពូជ ${riel(s[1].c)} លក់បានប្រហែល ${riel(s[1].s)}</div></div>` : ''}${k ? `<div class="new">${cv(k)}<div><b>យប់នេះ ${ANI[k].n}នឹងមក</b><br>${named(NT[k])}</div></div>` : ''}</div>${foot(['play', 'ធ្វើចម្ការ'], ['shop', 'ទៅផ្សារ'])}`,
       's',
     );
   }
@@ -4039,14 +4115,14 @@
       ? '<p class="note">រង់ចាំម្ចាស់ចម្ការចាប់ផ្ដើមម្ដងទៀត ឬចេញពីបន្ទប់។</p>'
       : `<div class="row"><span>កំណត់ត្រាល្អបំផុត</span><b>${km(max(best, S.day - 1))} យប់</b></div>`;
     open(
-      `<header class="krama"><h2 id="bt">ចប់ហ្គេម</h2></header><div id="in"><p class="note">ពូសុខអស់ជីវិតហើយ តែលើកក្រោយអាចការពារបានយូរជាងនេះ។</p><div class="row"><span>ការពារបាន</span><b>${km(S.day - 1)} យប់</b></div>${mine}<div class="row"><span>ដេញសត្វបានសរុប</span><b>${km(S.chased)} ក្បាល</b></div><div class="row"><span>រកលុយបានសរុប</span><b>${riel(S.earned)}</b></div></div>${visiting ? foot(null, ['title', 'ចេញពីបន្ទប់']) : foot(['title', 'ទំព័រដើម'], ['new', 'លេងម្ដងទៀត'])}`,
+      `<header class="krama"><h2 id="bt">ចប់ហ្គេម</h2></header><div id="in"><p class="note">${nick()}អស់ជីវិតហើយ តែលើកក្រោយអាចការពារបានយូរជាងនេះ។</p><div class="row"><span>ការពារបាន</span><b>${km(S.day - 1)} យប់</b></div>${mine}<div class="row"><span>ដេញសត្វបានសរុប</span><b>${km(S.chased)} ក្បាល</b></div><div class="row"><span>រកលុយបានសរុប</span><b>${riel(S.earned)}</b></div></div>${visiting ? foot(null, ['title', 'ចេញពីបន្ទប់']) : foot(['title', 'ទំព័រដើម'], ['new', 'លេងម្ដងទៀត'])}`,
       's',
     );
   }
   function win() {
     sfx('dawn');
     open(
-      `<header class="krama"><h2 id="bt">ជ័យជំនះ!</h2></header><div id="in"><p class="note">ពូសុខការពារចម្ការបាន ${km(GOAL)} យប់ ភូមិទាំងមូលអរគុណគាត់។ អាចលេងបន្ត ដើម្បីបំបែកកំណត់ត្រា។</p><div class="row"><span>ដេញសត្វបានសរុប</span><b>${km(S.chased)} ក្បាល</b></div><div class="row"><span>រកលុយបានសរុប</span><b>${riel(S.earned)}</b></div></div>${foot(['title', 'ទំព័រដើម'], ['play', 'លេងបន្ត'])}`,
+      `<header class="krama"><h2 id="bt">ជ័យជំនះ!</h2></header><div id="in"><p class="note">${nick()}ការពារចម្ការបាន ${km(GOAL)} យប់ ភូមិទាំងមូលអរគុណគាត់។ អាចលេងបន្ត ដើម្បីបំបែកកំណត់ត្រា។</p><div class="row"><span>ដេញសត្វបានសរុប</span><b>${km(S.chased)} ក្បាល</b></div><div class="row"><span>រកលុយបានសរុប</span><b>${riel(S.earned)}</b></div></div>${foot(['title', 'ទំព័រដើម'], ['play', 'លេងបន្ត'])}`,
       's',
     );
   }
@@ -4098,7 +4174,7 @@
     } else if (d.m === 'reload') {
       mode = 'title'; // so that home() does not save the outdated farm over the newer one
       Net.accept();
-      snap = null;
+      snap = chosen = null;
       home();
     } else if (d.a) authBox(d.a);
   });
@@ -4135,7 +4211,7 @@
     open(`<div id="in"><p class="note mid">${s}</p></div>${stop ? foot(null, ['title', 'បោះបង់']) : ''}`, 's lock');
   const oops = (s) =>
     open(
-      `<header class="krama"><h2 id="bt">ពូសុខ</h2></header><div id="in"><p class="note">${s}</p></div>${foot(null, ['play', 'យល់ព្រម'])}`,
+      `<header class="krama"><h2 id="bt">${nick()}</h2></header><div id="in"><p class="note">${s}</p></div>${foot(null, ['play', 'យល់ព្រម'])}`,
       's',
     );
 
@@ -4174,6 +4250,7 @@
       go.disabled = false;
       return;
     }
+    if (!Net.isNew()) chosen = null;
     // ចម្ការដែលលេងមុនមានគណនី ត្រូវយកទៅដាក់ក្នុងគណនីថ្មី
     const s = Net.isNew() && !Net.save && (local() || snap);
     snap = null;
@@ -4197,7 +4274,7 @@
     } catch (x) {
       return oops(why(x.code));
     }
-    snap = null;
+    snap = chosen = null;
     home();
   }
 
@@ -4269,7 +4346,7 @@ ${r.players.map((p) => `<div class="row"><span><i class="dot" style="background:
       P.id = r.me;
       full = 1;
       if (!r.host) {
-        Net.send({ k: 'hi' });
+        Net.send({ k: 'hi', c: P.sk });
         return fresh && busy('កំពុងចូលទៅចម្ការរបស់មិត្ត…', 1);
       }
       roll();
@@ -4310,7 +4387,7 @@ ${r.players.map((p) => `<div class="row"><span><i class="dot" style="background:
         if (visiting) return;
         if (mode === 'title') {
           Net.accept();
-          snap = null;
+          snap = chosen = null;
           return home();
         }
         open(
@@ -4384,6 +4461,7 @@ ${r.players.map((p) => `<div class="row"><span><i class="dot" style="background:
         WK.indexOf(h.wep),
         r1(max(0, h.down)),
         h.hurt > 0 ? 1 : 0,
+        h.sk,
       ]),
       b: beasts.map((a) => [
         a.id,
@@ -4429,6 +4507,7 @@ ${r.players.map((p) => `<div class="row"><span><i class="dot" style="background:
   // ម្ចាស់ចម្ការទទួលការស្នើពីមិត្ត h
   function order(h, d) {
     if (!h || !d) return;
+    if ('c' in d) h.sk = skin(d.c);
     // A guest has just arrived or come back and needs the whole farm.
     if (d.k === 'hi') return void (full = 1);
     if (d.k === 'm' || d.k === 'a' || d.k === 'x') {
@@ -4467,7 +4546,7 @@ ${r.players.map((p) => `<div class="row"><span><i class="dot" style="background:
   }
 
   const sendMove = () =>
-    Net.send({ k: 'm', x: round(P.x), y: round(P.y), d: P.d, m: P.mv, w: P.wep });
+    Net.send({ k: 'm', x: round(P.x), y: round(P.y), d: P.d, m: P.mv, w: P.wep, c: P.sk });
   // មិត្ត៖ មួយស៊ុមនៅក្នុងចម្ការអ្នកដទៃ
   function visit(dt) {
     clock += dt;
@@ -4556,7 +4635,7 @@ ${r.players.map((p) => `<div class="row"><span><i class="dot" style="background:
     S.t = num(d.t, 0, NIGHT);
     S.ph = d.p ? 'night' : 'day';
     const seenIds = new Set();
-    for (const [id, x, y, dir, mv, hp, w, down, hurt] of list(d.h, 4)) {
+    for (const [id, x, y, dir, mv, hp, w, down, hurt, sk] of list(d.h, 4)) {
       let h = P;
       if (id !== P.id) {
         h = mates.get(id);
@@ -4572,6 +4651,7 @@ ${r.players.map((p) => `<div class="row"><span><i class="dot" style="background:
         h.mv = mv ? 1 : 0;
         if (h.sw <= 0) h.d = dir < 0 ? -1 : 1;
         h.wep = WK[w] || 'stick';
+        h.sk = skin(sk);
       }
       h.hp = num(hp, 0, 100);
       h.down = num(down, 0, 60);
@@ -4708,7 +4788,27 @@ ${r.players.map((p) => `<div class="row"><span><i class="dot" style="background:
 
   /* ---------- រក្សាទុក និងចាប់ផ្ដើម ---------- */
   let snap = null,
-    svT = 0;
+    svT = 0,
+    chosen = null; // តួអង្គដែលទើបចុចជ្រើស ឈ្នះតួអង្គក្នុងចម្ការដែលរក្សាទុក
+  // This device remembers the last character too, for players without a farm yet.
+  const liked = () => {
+    try {
+      return skin(+localStorage.getItem('psok-skin'));
+    } catch (e) {
+      return 0;
+    }
+  };
+  function wear(k) {
+    P.sk = k;
+    try {
+      localStorage.setItem('psok-skin', k);
+    } catch (e) {}
+    looks();
+  }
+  const looks = () =>
+    $('pick')
+      .querySelectorAll('button')
+      .forEach((b) => b.setAttribute('aria-pressed', +b.dataset.k === P.sk));
   // A night is saved as it stands: nt = { q: animals still to come, b: animals on the farm, ch and the rest: the tally }.
   const pack = () =>
     JSON.parse(
@@ -4717,6 +4817,7 @@ ${r.players.map((p) => `<div class="row"><span><i class="dot" style="background:
         hp: P.down > 0 ? 50 : P.hp,
         wep: P.wep,
         seed: P.seed,
+        skin: P.sk,
         nt:
           S.ph === 'night'
             ? {
@@ -4785,6 +4886,7 @@ ${r.players.map((p) => `<div class="row"><span><i class="dot" style="background:
     int('ox', 0, 3);
     int('armor', 0, 3);
     int('sharp', 0, 3);
+    o.skin = skin(s.skin);
     int('sprink', 0, 3);
     int('fert', 0, 3);
     int('dog', 0, 3);
@@ -4855,6 +4957,7 @@ ${r.players.map((p) => `<div class="row"><span><i class="dot" style="background:
   const load = () => (Net.user ? alive(clean(Net.save)) : local());
   function begin(s) {
     S = Object.assign(fresh(), s || {});
+    wear(P.sk);
     const nt = S.nt,
       dark = S.ph === 'night';
     delete S.nt;
@@ -4930,6 +5033,8 @@ ${r.players.map((p) => `<div class="row"><span><i class="dot" style="background:
     $('hud').hidden = true;
     $('title').hidden = false;
     const s = load() || snap;
+    P.sk = chosen ?? (s ? s.skin : liked());
+    looks();
     $('bCont').hidden = !s;
     if (s) {
       $('bCont').textContent = `លេងបន្ត ថ្ងៃទី ${km(s.day)}`;
@@ -4947,6 +5052,14 @@ ${r.players.map((p) => `<div class="row"><span><i class="dot" style="background:
     $('bAcct').textContent = on ? 'ចាកចេញ' : 'ចូលគណនី';
   }
   $('ctl').textContent = HELP;
+  $('pick').lastElementChild.innerHTML = SK.map(
+    (q, i) => `<button data-k="${i}"><canvas width="144" height="144" data-i="${q.i}"></canvas>${q.n}</button>`,
+  ).join('');
+  icons($('pick'));
+  $('pick').onclick = (e) => {
+    const b = e.target.closest('button');
+    if (b) wear((chosen = +b.dataset.k));
+  };
   $('bNew').onclick = () => {
     audio();
     begin(null);
@@ -5144,6 +5257,7 @@ ${r.players.map((p) => `<div class="row"><span><i class="dot" style="background:
     sync();
     const s = d && alive(clean(d.s));
     if (s) {
+      P.sk = s.skin;
       begin(s);
       pause();
     } else {

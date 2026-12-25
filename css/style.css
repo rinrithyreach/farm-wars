@@ -126,6 +126,49 @@ h2,
   max-width: 31em;
   font-size: 17px;
 }
+#pick {
+  width: max-content;
+  max-width: 100%;
+  margin-top: 14px;
+}
+#pk {
+  display: block;
+  color: #fff;
+  margin-bottom: 4px;
+  text-shadow:
+    0 2px 0 var(--deep),
+    0 0 8px var(--deep);
+}
+#pick div {
+  display: flex;
+  gap: 12px;
+}
+#pick button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 60px;
+  padding: 4px 16px 4px 6px;
+  border-radius: 16px;
+  background: #ffffffd9;
+  color: var(--ink);
+  font-size: 17px;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 3px 0 #0003;
+}
+#pick canvas {
+  width: 52px;
+  height: 52px;
+  border-radius: 12px;
+  background: #dff0d3;
+}
+#pick button[aria-pressed='true'] {
+  background: #fff;
+  box-shadow:
+    0 0 0 3px var(--red),
+    0 3px 0 3px var(--deep);
+}
 #go {
   display: flex;
   flex-wrap: wrap;
@@ -144,6 +187,39 @@ h2,
   text-shadow:
     0 1px 3px #14300f,
     0 0 8px #14300f;
+}
+/* Phones held sideways: everything a little smaller, so that it fits above the buttons. */
+@media (max-height: 480px) {
+  #title h1 {
+    font-size: 28px;
+    line-height: 1.5;
+  }
+  #title p {
+    font-size: 15px;
+  }
+  #pk {
+    display: none;
+  }
+  #pick {
+    margin-top: 8px;
+  }
+  #pick button {
+    min-height: 46px;
+    padding: 3px 14px 3px 4px;
+    font-size: 16px;
+  }
+  #pick canvas {
+    width: 40px;
+    height: 40px;
+  }
+  #go {
+    gap: 8px 10px;
+  }
+  #go .btn {
+    min-height: 48px;
+    padding: 6px 22px;
+    font-size: 17px;
+  }
 }
 
 #hud {
