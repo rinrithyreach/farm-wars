@@ -299,6 +299,8 @@ const Net = (() => {
           if (!cur) return;
           // Firebase forgets the clean-up orders of a connection that ended: give them again.
           if (!up && cur.host) cur.alive = false;
+          // It never answers an order that was on its way either, so do not keep waiting for that one.
+          if (!up) cur.busy = null;
           if (up && cur.enroll) cur.enroll();
           relink();
         });
@@ -388,15 +390,17 @@ const Net = (() => {
   });
   async function publish(s) {
     if (s.busy) return;
-    s.busy = true;
+    const turn = (s.busy = {});
     try {
       await M.onDisconnect(ref(`rooms/${s.code}`)).remove();
+      if (s.busy !== turn) return;
       await M.update(ref(`rooms/${s.code}`), { host: N.user.id, ...roster(s) });
+      if (s.busy !== turn) return;
     } catch (e) {
-      if (cur === s) later(s, 1200, () => relink());
+      if (cur === s && s.busy === turn) later(s, 1200, () => relink());
       return;
     } finally {
-      s.busy = false;
+      if (s.busy === turn) s.busy = null;
     }
     if (cur !== s) return;
     s.alive = true;
@@ -505,15 +509,16 @@ const Net = (() => {
     const slow = later(s, 12000, () => stop(s, 'silent'));
     const enroll = async () => {
       if (s.busy || s.over || !up) return;
-      s.busy = true;
+      const turn = (s.busy = {});
       try {
         await M.onDisconnect(inRoom('members/' + id)).remove();
+        if (s.busy !== turn) return;
         await M.set(inRoom('members/' + id), { name: N.user.name, sid });
         s.in = true;
       } catch (e) {
-        later(s, 1200, enroll);
+        if (s.busy === turn) later(s, 1200, enroll);
       } finally {
-        s.busy = false;
+        if (s.busy === turn) s.busy = null;
       }
     };
     s.enroll = enroll;
