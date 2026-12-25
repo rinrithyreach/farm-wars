@@ -1,0 +1,17 @@
+{
+  "name": "uncle-farm-wars",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ពូសុខ ការពារចម្ការ: a Khmer farm-defence game with accounts, cloud saves and online co-op",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node server/index.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "ws": "^8.23.4"
+  }
+}
