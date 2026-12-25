@@ -582,6 +582,14 @@ h2,
 #act button.dn {
   transform: translateY(3px);
 }
+/* A fish is on the hook: press now. */
+#bF.bite {
+  background: #ffe27a;
+  color: #7d101d;
+  box-shadow:
+    0 0 0 5px #ffffffc0,
+    0 5px 0 5px #c79a2f;
+}
 /* Tall phones: seeds down the left side, items and weapons down the right. */
 @media (max-width: 640px) and (min-height: 481px), (max-width: 500px) {
   #top {
@@ -644,6 +652,10 @@ h2,
   .set button canvas {
     width: 36px;
     height: 36px;
+  }
+  /* More items than fit: two columns that scroll. */
+  #use:has(button:nth-child(10)) {
+    grid-template-columns: repeat(2, 46px);
   }
   #hint {
     max-width: calc(100% - 140px);
@@ -1012,6 +1024,12 @@ input {
     flex-direction: column;
     max-height: calc(100% - 172px);
   }
+  #use:has(button:nth-child(10)) {
+    grid-template-columns: repeat(3, 40px);
+  }
+  #use:has(button:nth-child(10)) button {
+    height: 39px;
+  }
 }
 @media (min-width: 501px) and (max-width: 640px) and (max-height: 480px) {
   #skip {
@@ -1080,5 +1098,57 @@ input {
   #skip {
     padding: 4px 6px;
     font-size: 14px;
+  }
+}
+/* Phones: a full bag of items scrolls instead of covering the farm. */
+@media (max-width: 640px), (max-height: 480px) {
+  #use:has(button:nth-child(10)) {
+    display: grid;
+    align-content: start;
+    direction: rtl;
+    overflow: hidden auto;
+    padding-bottom: 5px;
+    scrollbar-width: none;
+    touch-action: pan-y;
+  }
+  #use button {
+    direction: ltr;
+  }
+}
+/* Phones held upright: a long list of seeds scrolls. */
+@media (max-width: 640px) and (min-height: 481px), (max-width: 500px) {
+  #seeds:has(button:nth-child(8)) {
+    margin: -4px;
+    padding: 4px 4px 8px;
+    bottom: 12px;
+    flex-wrap: nowrap;
+    overflow: hidden auto;
+    scrollbar-width: none;
+    touch-action: pan-y;
+  }
+}
+/* Phones held sideways: the same, in one row. */
+@media (min-width: 501px) and (max-height: 480px) {
+  #seeds:has(button:nth-child(8)) {
+    max-width: 100%;
+    margin: -4px;
+    padding: 4px 4px 7px;
+    flex-wrap: nowrap;
+    overflow: auto hidden;
+    scrollbar-width: none;
+    touch-action: pan-x;
+  }
+}
+/* The narrowest phones: one column only, or it would hide the player. */
+@media (max-width: 350px) and (min-height: 481px) {
+  #use {
+    flex-wrap: nowrap;
+    overflow: hidden auto;
+    padding-bottom: 5px;
+    scrollbar-width: none;
+    touch-action: pan-y;
+  }
+  #use:has(button:nth-child(10)) {
+    grid-template-columns: 46px;
   }
 }
