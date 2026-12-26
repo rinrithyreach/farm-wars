@@ -329,7 +329,8 @@ h2,
   padding: 0 4px;
 }
 @media (pointer: coarse) {
-  #map kbd {
+  #map kbd,
+  #bBag kbd {
     display: none;
   }
 }
@@ -480,11 +481,11 @@ h2,
   position: absolute;
   left: 12px;
   bottom: max(14px, env(safe-area-inset-bottom));
-  /* Leaves room for the round buttons: a full bag takes two rows. */
-  max-width: calc(100% - 232px);
+  /* Leaves room for the round buttons. */
+  max-width: calc(100% - 222px);
   display: flex;
   flex-wrap: wrap-reverse;
-  gap: 10px 16px;
+  gap: 10px 14px;
 }
 .set {
   display: flex;
@@ -537,6 +538,144 @@ h2,
   background: #fffc;
   border-radius: 5px;
   padding: 0 2px;
+}
+/* The bag: everything that is not on the bar. */
+.set #bBag {
+  background: #ffeec2;
+  box-shadow: 0 3px 0 #c79a2f;
+}
+.set #bBag canvas {
+  margin-top: 6px;
+}
+.news::after {
+  content: '';
+  position: absolute;
+  right: -4px;
+  top: -4px;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: var(--red);
+  border: 2px solid #fff;
+}
+#tabs .news {
+  position: relative;
+}
+#tabs .news::after {
+  right: 8px;
+  top: 6px;
+}
+.slots {
+  padding: 14px 18px 10px;
+  background: #fdf3dc;
+  border-bottom: 2px solid #ecd9ae;
+}
+.slots > div:first-child {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 66px));
+  justify-content: center;
+  gap: 10px;
+}
+.slots button,
+.slots > div > i {
+  position: relative;
+  aspect-ratio: 1;
+  padding: 0;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 3px 0 #dcc592;
+}
+.slots > div > i {
+  background: none;
+  border: 2px dashed #dcc592;
+  box-shadow: none;
+}
+.slots canvas {
+  display: block;
+  width: 80%;
+  height: 80%;
+  margin: auto;
+}
+.slots button[aria-pressed='true'] {
+  box-shadow:
+    0 0 0 3px var(--red),
+    0 3px 0 3px var(--deep);
+}
+.slots button span,
+.bag span,
+.bag em {
+  position: absolute;
+  font-size: 13px;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.slots button span {
+  right: 5px;
+  bottom: 1px;
+}
+.what {
+  min-height: 68px;
+  margin-top: 11px;
+  text-align: center;
+}
+.what b {
+  font-size: 18px;
+  line-height: 1.5;
+}
+.what p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: #6a4a4c;
+}
+.what .pw {
+  margin-inline: auto;
+}
+.bag {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(86px, 1fr));
+  gap: 8px;
+  padding: 2px 2px 10px;
+}
+.bag button {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 84px;
+  padding: 6px 4px;
+  border-radius: 14px;
+  background: #f1f8ea;
+  color: var(--ink);
+}
+.bag button.on {
+  background: #fff;
+  box-shadow: 0 0 0 3px var(--red);
+}
+.bag canvas {
+  width: 48px;
+  height: 48px;
+  flex: none;
+}
+.bag b {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+/* The number of its box on the bar. */
+.bag span {
+  left: 5px;
+  top: 5px;
+  min-width: 20px;
+  border-radius: 7px;
+  background: var(--red);
+  color: #fff;
+}
+.bag em {
+  right: 7px;
+  top: 5px;
 }
 #act {
   position: absolute;
@@ -625,11 +764,15 @@ h2,
     flex-direction: column;
     position: absolute;
   }
-  #seeds {
+  #sack {
     left: 10px;
     top: 150px;
   }
-  /* Ends above the round buttons; a long list scrolls. */
+  #seeds {
+    left: 10px;
+    top: 210px;
+  }
+  /* Ends above the round buttons; on short phones the list scrolls. */
   #weps {
     right: 6px;
     top: 120px;
@@ -639,7 +782,7 @@ h2,
     overflow: hidden auto;
     touch-action: pan-y;
   }
-  /* A full bag starts a second column to the left before it reaches the round buttons. */
+  /* Starts a second column to the left before it reaches the round buttons. */
   #use {
     right: 66px;
     top: 124px;
@@ -652,10 +795,6 @@ h2,
   .set button canvas {
     width: 36px;
     height: 36px;
-  }
-  /* More items than fit: two columns that scroll. */
-  #use:has(button:nth-child(10)) {
-    grid-template-columns: repeat(2, 46px);
   }
   #hint {
     max-width: calc(100% - 140px);
@@ -1024,12 +1163,6 @@ input {
     flex-direction: column;
     max-height: calc(100% - 172px);
   }
-  #use:has(button:nth-child(10)) {
-    grid-template-columns: repeat(3, 40px);
-  }
-  #use:has(button:nth-child(10)) button {
-    height: 39px;
-  }
 }
 @media (min-width: 501px) and (max-width: 640px) and (max-height: 480px) {
   #skip {
@@ -1041,7 +1174,7 @@ input {
     font-size: 25px;
   }
   #bars {
-    max-width: calc(100% - 202px);
+    max-width: calc(100% - 192px);
   }
 }
 /* Very small windows: the tall layout, squeezed. */
@@ -1059,13 +1192,20 @@ input {
     touch-action: pan-y;
     scrollbar-width: none;
   }
-  #seeds {
+  #sack {
     left: 6px;
     top: 112px;
+  }
+  #seeds {
+    left: 2px;
+    top: 162px;
     bottom: 8px;
   }
-  #hud:has(#bRoom:not([hidden])) #seeds {
+  #hud:has(#bRoom:not([hidden])) #sack {
     top: 146px;
+  }
+  #hud:has(#bRoom:not([hidden])) #seeds {
+    top: 196px;
   }
   #hud #map:not(.big) {
     left: 72px;
@@ -1100,43 +1240,63 @@ input {
     font-size: 14px;
   }
 }
-/* Phones: a full bag of items scrolls instead of covering the farm. */
-@media (max-width: 640px), (max-height: 480px) {
-  #use:has(button:nth-child(10)) {
-    display: grid;
-    align-content: start;
-    direction: rtl;
-    overflow: hidden auto;
-    padding-bottom: 5px;
-    scrollbar-width: none;
-    touch-action: pan-y;
+/* The bag on small screens. */
+@media (max-width: 480px), (max-height: 480px) {
+  .slots {
+    padding: 9px 10px 6px;
   }
-  #use button {
-    direction: ltr;
+  .slots > div:first-child {
+    gap: 7px;
   }
-}
-/* Phones held upright: a long list of seeds scrolls. */
-@media (max-width: 640px) and (min-height: 481px), (max-width: 500px) {
-  #seeds:has(button:nth-child(8)) {
-    margin: -4px;
-    padding: 4px 4px 8px;
-    bottom: 12px;
-    flex-wrap: nowrap;
-    overflow: hidden auto;
-    scrollbar-width: none;
-    touch-action: pan-y;
+  .what {
+    min-height: 0;
+    margin-top: 9px;
+  }
+  .bag {
+    grid-template-columns: repeat(auto-fill, minmax(78px, 1fr));
+    gap: 7px;
   }
 }
-/* Phones held sideways: the same, in one row. */
+/* Phones held sideways: the boxes beside the text, to leave room for the things. */
 @media (min-width: 501px) and (max-height: 480px) {
-  #seeds:has(button:nth-child(8)) {
-    max-width: 100%;
-    margin: -4px;
-    padding: 4px 4px 7px;
-    flex-wrap: nowrap;
-    overflow: auto hidden;
-    scrollbar-width: none;
-    touch-action: pan-x;
+  .slots {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .slots > div:first-child {
+    grid-template-columns: repeat(6, 44px);
+    flex: none;
+  }
+  .what {
+    flex: 1;
+    margin: 0;
+    text-align: left;
+  }
+  .what b {
+    font-size: 16px;
+  }
+  .what p {
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  #box:has(.slots) header {
+    padding-block: 5px;
+  }
+  #box:has(.slots) #tabs button {
+    min-height: 38px;
+  }
+  #box:has(.slots) #in {
+    min-height: 70px;
+  }
+  #box:has(.slots) .note {
+    display: none;
+  }
+  #box:has(.slots) footer {
+    padding: 6px 18px 10px;
+  }
+  .what .pw {
+    margin-inline: 0;
   }
 }
 /* The narrowest phones: one column only, or it would hide the player. */
@@ -1147,8 +1307,5 @@ input {
     padding-bottom: 5px;
     scrollbar-width: none;
     touch-action: pan-y;
-  }
-  #use:has(button:nth-child(10)) {
-    grid-template-columns: 46px;
   }
 }

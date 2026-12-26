@@ -9108,6 +9108,14 @@
       at(1, 1, () => squib('#c22a3a'));
       for (let i = 0; i < 8; i++) at(14, -11, () => ln([[0, -4], [0, -9]], 2.2, NEON[i % 6]), 1, 1, (i * PI) / 4);
       at(14, -11, () => pa(STAR, '#ffe27a'), 0.6);
+    } else if (k === 'sack') {
+      pa('M-9,-13 Q-9,-23 0,-23 Q9,-23 9,-13', 0, '#7a4a24', 3.6);
+      rr(-18, -13, 36, 33, 9, '#a8713c');
+      rr(-14, 4, 28, 13, 5, '#8f5a2d');
+      pa('M-18,-5 Q-18,-14 -9,-14 L9,-14 Q18,-14 18,-5 L18,1 Q0,12 -18,1Z', '#c98a4e');
+      pa('M-15,-5 Q-14,-11 -8,-11 L2,-11', 0, '#e6b985', 2);
+      rr(-4.4, 0, 8.8, 10, 2.6, '#ffc93c');
+      el(0, 5, 1.8, 1.8, '#7a4a24');
     } else if (k === 'krama') {
       at(0, -1, scarf);
       at(17, -17, () => pa(STAR, '#ffc93c'), 1);
@@ -9266,23 +9274,81 @@
     ['tuk', 'តុកតុក', 'T'],
     ['krama', 'ក្រមាវេទមន្ត', 'L'],
   ];
+  // belt = លំដាប់របស់ដែលមាន (w អាវុធ · u របស់ប្រើ · s ពូជ)៖ SLOT មុខដំបូងនៅលើរបារ ឯទៀតៗនៅក្នុងកាបូប។
+  // Every player arranges their own bar, also on a friend's farm.
+  const SLOT = 6,
+    HAVE = {
+      w: () => S.own,
+      u: () => USE.map((q) => q[0]).filter((k) => S[k] > 0),
+      s: () => CK.filter((k) => CROP[k].d <= S.day),
+    };
+  let belt = { w: [], u: [], s: [] },
+    known = null, // របស់ដែលធ្លាប់ឃើញ។ null = ទើបចូលចម្ការ
+    news = new Set(); // របស់ថ្មីដែលចូលកាបូប តែមិនទាន់បើកមើល
+  const repack = (v) => {
+    const [w = [], u = [], s = []] = v || [];
+    belt = { w, u, s };
+    known = null;
+    news.clear();
+  };
+  const worth = (k) => (has(WEP, k) ? WEP[k].p : has(CROP, k) ? CROP[k].c : 0),
+    held = (t) => ({ w: P.wep, s: P.seed })[t] || '';
+  // An item that is used up keeps its place for the next time.
+  const onBar = (t) => belt[t].filter((k) => t !== 'u' || S[k] > 0).slice(0, SLOT);
+  function place(t, i, k) {
+    const L = belt[t],
+      a = L.indexOf(onBar(t)[i]),
+      b = L.indexOf(k);
+    if (a >= 0 && b >= 0) [L[a], L[b]] = [k, L[a]];
+  }
+  // ដាក់ k លើរបារ ជំនួសរបស់ថោកជាងគេដែលមិនកំពុងកាន់
+  function lift(t, k) {
+    const L = onBar(t);
+    if (L.includes(k)) return;
+    let j = -1;
+    L.forEach((q, i) => {
+      if (q !== held(t) && (j < 0 || worth(q) < worth(L[j]))) j = i;
+    });
+    place(t, j, k);
+  }
+  function tidy() {
+    const first = !known;
+    known = known || new Set();
+    for (const t in belt) {
+      const all = HAVE[t](),
+        L = belt[t].filter((k) => t === 'u' || all.includes(k)),
+        miss = all.filter((k) => !L.includes(k));
+      if (L.length + miss.length > SLOT) miss.sort((a, b) => worth(b) - worth(a));
+      belt[t] = [...L, ...miss];
+      for (const k of all) {
+        if (known.has(k)) continue;
+        known.add(k);
+        if (first) continue;
+        if (t === 's') lift(t, k); // ពូជថ្មីមានតម្លៃជាងពូជចាស់
+        if (!onBar(t).includes(k) && k !== held(t)) news.add(k);
+      }
+      if (held(t)) lift(t, held(t));
+    }
+  }
   function bars() {
-    $('seeds').innerHTML = Object.entries(CROP)
-      .filter(([k, c]) => c.d <= S.day)
+    tidy();
+    $('bBag').classList.toggle('news', news.size > 0);
+    $('seeds').innerHTML = onBar('s')
       .map(
-        ([k, c]) =>
-          `<button data-s="${k}" aria-pressed="${k === P.seed}" title="ពូជ${c.n} ${riel(c.c)}" aria-label="ពូជ${c.n}">${cv(k)}</button>`,
+        (k) =>
+          `<button data-s="${k}" aria-pressed="${k === P.seed}" title="ពូជ${CROP[k].n} ${riel(CROP[k].c)}" aria-label="ពូជ${CROP[k].n}">${cv(k)}</button>`,
       )
       .join('');
-    $('weps').innerHTML = S.own
+    $('weps').innerHTML = onBar('w')
       .map(
         (k, i) =>
-          `<button data-w="${k}" aria-pressed="${k === P.wep}" title="${WEP[k].n}" aria-label="${WEP[k].n}">${cv(k)}${touch || i > 9 ? '' : `<span>${km((i + 1) % 10)}</span>`}</button>`,
+          `<button data-w="${k}" aria-pressed="${k === P.wep}" title="${WEP[k].n}" aria-label="${WEP[k].n}">${cv(k)}${touch ? '' : `<span>${km(i + 1)}</span>`}</button>`,
       )
       .join('');
-    $('use').innerHTML = USE.filter(([k]) => S[k] > 0)
-      .map(([k, n, c]) => {
-        const key = touch ? '' : `<kbd>${c}</kbd>`;
+    $('use').innerHTML = onBar('u')
+      .map((k) => {
+        const [, n, c] = USE.find((q) => q[0] === k),
+          key = touch ? '' : `<kbd>${c}</kbd>`;
         return k === 'tuk' || k === 'krama'
           ? `<button data-u="${k}" title="${n}" aria-label="${n}"${k === 'tuk' ? ` aria-pressed="${!!P.ride}"` : ''}>${cv(k)}${key}</button>`
           : `<button data-u="${k}" title="${n}" aria-label="${n} ${km(S[k])}">${cv(k)}${key}<span>×${km(S[k])}</span></button>`;
@@ -9319,11 +9385,15 @@
     return '';
   };
   // ប្រាប់អំពីផែនទីធំ រហូតដល់រើសបានរបស់ដំបូង
-  let toured = 0;
+  let toured = 0,
+    bared = 0; // ធ្លាប់បើកកាបូបហើយ
   try {
     toured = +localStorage.getItem('psok-map') || 0;
+    bared = +localStorage.getItem('psok-bag') || 0;
   } catch (e) {}
   const guide = () => {
+    if (!bared && S.tut >= 5 && S.ph === 'day' && S.t < 20 && Object.values(HAVE).some((f) => f().length > SLOT))
+      return `របស់ផ្សេងទៀតនៅក្នុងកាបូប${touch ? '' : ' (ចុច Tab)'}។ បើកវា ដើម្បីជ្រើសរបស់ដែលចង់ប្រើ`;
     if (toured || S.tut < 5) return '';
     if (S.dug) {
       toured = 1;
@@ -9536,6 +9606,70 @@
     sfx('sell');
     if (h === P) shop();
   }
+  /* ---------- កាបូប ---------- */
+  let page = 'w', // ទំព័រដែលកំពុងបើក
+    slot = 0, // ប្រអប់ដែលបានជ្រើស
+    shine = new Set(); // របស់ថ្មីដែលត្រូវបង្ហាញសញ្ញា
+  const nameOfThing = (k) => (has(WEP, k) ? WEP[k].n : has(CROP, k) ? CROP[k].n : USE.find((q) => q[0] === k)[1]);
+  function about(k) {
+    if (has(WEP, k))
+      return `<p>${named(WEP[k].t)}</p><span class="pw" role="img" aria-label="កម្លាំង ${km(round(WEP[k].pw / 1.5))} ភាគរយ"><i style="width:${round(WEP[k].pw / 1.5)}%"></i></span>`;
+    if (has(CROP, k)) return `<p>ពូជ ${riel(CROP[k].c)} · លក់បានប្រហែល ${riel(CROP[k].s)}${CROP[k].t ? ' · ' + CROP[k].t : ''}</p>`;
+    return `<p>${named([...DEF, ...FARM, ...SELF].find((d) => d.id === k).t(S[k]))}</p>`;
+  }
+  function satchel(t) {
+    if (t && t !== page) slot = 0;
+    page = t || page;
+    if (mode === 'play') {
+      shine = new Set(news);
+      news.clear();
+      bared = 1;
+      try {
+        localStorage.setItem('psok-bag', 1);
+      } catch (e) {}
+    }
+    bars();
+    const L = onBar(page),
+      h = L.indexOf(held(page));
+    slot = h >= 0 ? h : max(0, min(slot, L.length - 1));
+    const old = mode === 'menu' && box.querySelector('.bag'),
+      keep = old && !t ? old.parentNode.scrollTop : 0,
+      on = L[slot],
+      all = [...HAVE[page]()].sort((a, b) => worth(b) - worth(a)),
+      // អាវុធប្រើគ្រាប់ចុចលេខ របស់ប្រើមានអក្សររៀងខ្លួន
+      key = (i, k) => (page === 'w' ? km(i + 1) : page === 'u' && !touch ? USE.find((q) => q[0] === k)[2] : ''),
+      T = [
+        ['w', 'អាវុធ'],
+        ['u', 'របស់ប្រើ'],
+        ['s', 'ពូជ'],
+      ];
+    open(
+      `<header class="krama"><h2 id="bt">កាបូប</h2><span class="chip">${km(all.length)} មុខ</span></header><div id="tabs" role="tablist">${T.map(([k, n]) => `<button role="tab" data-g="${k}" aria-selected="${k === page}"${HAVE[k]().some((q) => shine.has(q)) ? ' class="news"' : ''}>${n}</button>`).join('')}</div>${
+        on
+          ? `<div class="slots"><div>${Array.from({ length: SLOT }, (_, i) => (L[i] ? `<button data-o="${i}" aria-pressed="${i === slot}" aria-label="ប្រអប់ទី ${km(i + 1)}៖ ${nameOfThing(L[i])}">${cv(L[i])}<span>${key(i, L[i])}</span></button>` : '<i></i>')).join('')}</div><div class="what"><b>${nameOfThing(on)}</b>${about(on)}</div></div><div id="in"><p class="note">${all.length > SLOT ? 'ចុចប្រអប់មួយខាងលើ រួចចុចរបស់ខាងក្រោម ដើម្បីដាក់ក្នុងប្រអប់នោះ។' : 'ចុចប្រអប់មួយខាងលើ រួចចុចរបស់ខាងក្រោម ដើម្បីប្ដូរកន្លែងវា។'}</p><div class="bag">${all
+              .map((k) => {
+                const i = L.indexOf(k),
+                  u = page === 'u' && k !== 'tuk' && k !== 'krama' ? `<em>×${km(S[k])}</em>` : '';
+                return `<button data-k="${k}" class="${i === slot ? 'on' : ''}${shine.has(k) ? ' news' : ''}">${cv(k)}<b>${nameOfThing(k)}</b>${i >= 0 ? `<span>${page === 'w' ? km(i + 1) : '✓'}</span>` : ''}${u}</button>`;
+              })
+              .join('')}</div></div>`
+          : '<div id="in"><p class="note mid">មិនទាន់មានទេ។ ទិញបាននៅផ្សារ។</p></div>'
+      }<footer><button class="btn w" data-x>ត្រឡប់ទៅចម្ការ</button></footer>`,
+    );
+    box.querySelector('#in').scrollTop = keep;
+  }
+  // ចុចប្រអប់ i ឬដាក់របស់ k ក្នុងប្រអប់ដែលបានជ្រើស
+  function sort(i, k) {
+    const L = onBar(page);
+    if (k) place(page, slot, k);
+    else slot = min(i, L.length - 1);
+    const n = onBar(page)[slot];
+    if (page === 'w') P.wep = n;
+    else if (page === 's') P.seed = n;
+    satchel();
+    const b = box.querySelector(k ? `[data-k="${k}"]` : `[data-o="${slot}"]`);
+    if (b) b.focus({ preventScroll: true });
+  }
   const foot = (a, b) =>
     `<footer>${a ? `<button class="btn w" data-m="${a[0]}">${a[1]}</button>` : ''}<button class="btn" data-m="${b[0]}">${b[1]}</button></footer>`;
   const NEW = {
@@ -9629,7 +9763,7 @@
   }
   const HELP = touch
     ? 'អូសលើអេក្រង់ដើម្បីដើរ។ ប៊ូតុងពណ៌សប្រើដាំ ស្រោចទឹក និងស្ទូចត្រី ប៊ូតុងក្រហមប្រើវាយសត្វ។'
-    : 'ដើរ៖ WASD ឬព្រួញ · វាយ៖ Space ឬចុចម៉ៅស៍ · ដាំ ស្រោចទឹក និងស្ទូចត្រី៖ E · ប្ដូរពូជ៖ Q · អាវុធ៖ 1–9, 0, R ឬកង់ម៉ៅស៍ · របស់ប្រើ៖ ចុចអក្សរដែលនៅលើរូបវា · ផ្សារ៖ B · ផែនទី៖ N';
+    : 'ដើរ៖ WASD ឬព្រួញ · វាយ៖ Space ឬចុចម៉ៅស៍ · ដាំ ស្រោចទឹក និងស្ទូចត្រី៖ E · ប្ដូរពូជ៖ Q · អាវុធ៖ 1–6, R ឬកង់ម៉ៅស៍ · កាបូប៖ Tab · របស់ប្រើ៖ ចុចអក្សរដែលនៅលើរូបវា · ផ្សារ៖ B · ផែនទី៖ N';
   function pause() {
     open(
       `<header class="krama"><h2 id="bt">ផ្អាក</h2></header><div id="in"><p class="note">${HELP}</p><p class="note">សត្វមិនស្លាប់ទេ វារត់ត្រឡប់ចូលព្រៃវិញ។ ${S.won ? `អ្នកឈ្នះហើយ! ការពារបាន ${km(S.day - 1)} យប់ហើយ លេងបន្តដើម្បីបំបែកកំណត់ត្រា។` : S.day >= GOAL ? 'ការពារយប់នេះឲ្យបាន ដើម្បីឈ្នះ។' : `ការពារឲ្យបាន ${km(GOAL)} យប់ដើម្បីឈ្នះ។`}</p>${Net.room ? '<p class="note">ពេលលេងជាមួយគ្នា ចម្ការមិនឈប់ទេ ទោះបើកផ្ទាំងនេះក៏ដោយ។</p>' : ''}<button class="btn w wide" data-m="mute">សំឡេង៖ ${mute ? 'បិទ' : 'បើក'}</button>${Net.user ? `<button class="btn w wide" data-m="room">${Net.room ? 'បន្ទប់លេង' : 'អញ្ជើញមិត្តមកជួយ'}</button>` : ''}${visiting ? '' : `<p class="note" id="svd">${esc(saved())}</p>`}</div>${foot(['title', visiting ? 'ចេញពីបន្ទប់' : 'ទំព័រដើម'], ['play', 'លេងបន្ត'])}`,
@@ -9641,6 +9775,9 @@
     if (!b) return;
     const d = b.dataset;
     if (d.t) shop(d.t);
+    else if (d.g) satchel(d.g);
+    else if (d.o) sort(+d.o);
+    else if (d.k) sort(0, d.k);
     else if (d.b) buy(d.b);
     else if (d.l) sell(d.l);
     else if (d.e) {
@@ -10150,6 +10287,7 @@ ${r.players.map((p) => `<div class="row"><span><i class="dot" style="background:
       if (first) {
         visiting = 1;
         Object.assign(P, { hp: 100, wep: 'stick', seed: 'rice' });
+        known = null;
         history.replaceState(null, '', location.pathname);
       }
       S = s;
@@ -10320,6 +10458,7 @@ ${r.players.map((p) => `<div class="row"><span><i class="dot" style="background:
       P.ride = 0;
     } else if (k === 'n') {
       Object.assign(P, { wep: 'stick', seed: 'rice' });
+      known = null;
       keep = {};
       enter();
     } else if (k === 'o') over();
@@ -10337,7 +10476,7 @@ ${r.players.map((p) => `<div class="row"><span><i class="dot" style="background:
     shownT = 0,
     press = 0;
   function freshen(dt) {
-    if ((shownT -= dt) > 0 || press || mode !== 'menu' || !box.querySelector('[data-t]')) return;
+    if ((shownT -= dt) > 0 || press || mode !== 'menu' || !box.querySelector('[data-t],[data-g]')) return;
     shownT = 0.25;
     const { t, tut, plots, fhp, hp, ...news } = S;
     const k = JSON.stringify([
@@ -10347,7 +10486,8 @@ ${r.players.map((p) => `<div class="row"><span><i class="dot" style="background:
     if (k === shown) return;
     shown = k;
     const at = [...box.querySelectorAll('button')].indexOf(document.activeElement);
-    shop();
+    if (box.querySelector('[data-g]')) satchel();
+    else shop();
     const b = box.querySelectorAll('button')[at];
     if (b) b.focus({ preventScroll: true });
   }
@@ -10423,6 +10563,7 @@ ${r.players.map((p) => `<div class="row"><span><i class="dot" style="background:
         wep: P.wep,
         seed: P.seed,
         skin: P.sk,
+        belt: [belt.w.slice(0, SLOT), belt.u, belt.s.slice(0, SLOT)],
         nt:
           S.ph === 'night'
             ? {
@@ -10532,6 +10673,8 @@ ${r.players.map((p) => `<div class="row"><span><i class="dot" style="background:
     int('tro', 0, 2 ** LAIR.length - 1);
     int('dug', 0, 2 ** DAILY.length - 1);
     o.skin = skin(s.skin);
+    if (Array.isArray(s.belt))
+      o.belt = [WEP, Object.fromEntries(USE), CROP].map((q, i) => [...new Set(Array.isArray(s.belt[i]) ? s.belt[i].slice(0, 40) : [])].filter((k) => typeof k === 'string' && has(q, k)));
     int('sprink', 0, 3);
     int('fert', 0, 3);
     int('dog', 0, 3);
@@ -10606,6 +10749,8 @@ ${r.players.map((p) => `<div class="row"><span><i class="dot" style="background:
     const nt = S.nt,
       dark = S.ph === 'night';
     delete S.nt;
+    repack(S.belt);
+    delete S.belt;
     if (!dark && S.t > dayL() - 12) S.t = dayL() - 12;
     P.hp = S.hp;
     P.wep = S.wep;
@@ -10764,6 +10909,7 @@ ${r.players.map((p) => `<div class="row"><span><i class="dot" style="background:
   $('bars').addEventListener('click', (e) => {
     const b = e.target.closest('button');
     if (!b) return;
+    if (b.id === 'bBag') return mode === 'play' && satchel();
     if (b.dataset.u) return use(b.dataset.u);
     if (b.dataset.s) P.seed = b.dataset.s;
     else P.wep = b.dataset.w;
@@ -10839,6 +10985,12 @@ ${r.players.map((p) => `<div class="row"><span><i class="dot" style="background:
   C.addEventListener('pointerup', up);
   C.addEventListener('pointercancel', up);
   C.addEventListener('contextmenu', (e) => e.preventDefault());
+  // អាវុធបន្ទាប់លើរបារ
+  const turn = (d) => {
+    tidy();
+    const L = onBar('w');
+    P.wep = L[(L.indexOf(P.wep) + d + L.length) % L.length];
+  };
   let rolled = 0;
   C.addEventListener(
     'wheel',
@@ -10846,8 +10998,7 @@ ${r.players.map((p) => `<div class="row"><span><i class="dot" style="background:
       e.preventDefault();
       if (mode !== 'play' || e.ctrlKey || !e.deltaY || e.timeStamp - rolled < 90) return;
       rolled = e.timeStamp;
-      const n = S.own.length;
-      P.wep = S.own[(S.own.indexOf(P.wep) + (e.deltaY > 0 ? 1 : n - 1)) % n];
+      turn(e.deltaY > 0 ? 1 : -1);
       bars();
     },
     { passive: false },
@@ -10862,13 +11013,16 @@ ${r.players.map((p) => `<div class="row"><span><i class="dot" style="background:
     if (mode === 'menu') {
       if (stale && c === 'Space') e.preventDefault();
       if (box.classList.contains('lock')) return;
-      if (c === 'Escape' || (c === 'KeyB' && box.querySelector('#tabs'))) {
+      // Shift+Tab still moves between the buttons.
+      const shut = c === 'Tab' && !e.shiftKey && box.querySelector('[data-g]');
+      if (shut) e.preventDefault();
+      if (shut || c === 'Escape' || (c === 'KeyB' && box.querySelector('#tabs'))) {
         if (S.lives > 0) close();
       }
       return;
     }
     if (mode !== 'play') return;
-    if (/^(Key[WASDEJKQBPMFGHRXCVTZNYUIOL]|Arrow|Space|Digit|Escape)/.test(c)) {
+    if (/^(Key[WASDEJKQBPMFGHRXCVTZNYUIOL]|Arrow|Space|Digit|Escape|Tab)/.test(c)) {
       e.preventDefault();
       document.activeElement && document.activeElement.blur();
     }
@@ -10879,19 +11033,20 @@ ${r.players.map((p) => `<div class="row"><span><i class="dot" style="background:
     const u = USE.find((q) => c === 'Key' + q[2]);
     if (u) use(u[0]);
     else if (c === 'KeyB') shop();
+    else if (c === 'Tab') satchel();
     else if (c === 'KeyN' || (wide && c === 'Escape')) unfold(!wide);
     else if (c === 'KeyP' || c === 'Escape') pause();
     else if (c === 'KeyM') {
       mute = +!mute;
     } else if (c === 'KeyQ') {
-      const L = Object.keys(CROP).filter((k) => CROP[k].d <= S.day);
+      const L = onBar('s');
       P.seed = L[(L.indexOf(P.seed) + 1) % L.length];
       bars();
     } else if (c === 'KeyR') {
-      P.wep = S.own[(S.own.indexOf(P.wep) + 1) % S.own.length];
+      turn(1);
       bars();
     } else if (/^Digit/.test(c)) {
-      const w = S.own[(+c[5] || 10) - 1];
+      const w = onBar('w')[+c[5] - 1];
       if (w) {
         P.wep = w;
         bars();
