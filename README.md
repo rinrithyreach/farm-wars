@@ -1,6 +1,6 @@
 # ពូសុខ ការពារចម្ការ (Uncle Farm Wars)
 
-A Khmer farm-defence game for phone and computer. Farm by day, defend by night, alone or with up to three friends.
+A Khmer farm-defence game for phone and computer. Farm by day, defend by night, alone or with up to three friends. Hold the farm for 90 nights to win.
 
 - **Six characters**: Uncle Sok (ពូសុខ), Aunt Sokha (មីងសុខា), Grandpa Meas (តាមាស), Chantha (ចន្ទា), the boxer Virak (វីរៈ) and the dancer Apsara (អប្សរា).
 - **Accounts**: a name and a password, nothing else.

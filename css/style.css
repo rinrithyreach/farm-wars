@@ -539,10 +539,6 @@ h2,
   border-radius: 5px;
   padding: 0 2px;
 }
-/* The robot is charging: its picture is pale and a number counts down. */
-.set .rest canvas {
-  opacity: 0.4;
-}
 /* The bag: everything that is not on the bar. */
 .set #bBag {
   background: #ffeec2;
