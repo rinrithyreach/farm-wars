@@ -54,10 +54,8 @@
   const CROP = {
     rice: { n: 'ស្រូវ', c: 100, s: 350, g: 14, d: 1 },
     corn: { n: 'ពោត', c: 300, s: 850, g: 24, d: 1 },
-    pump: { n: 'ល្ពៅ', c: 800, s: 1900, g: 38, d: 4 },
     pepper: { n: 'ម្រេចកំពត', c: 4000, s: 7900, g: 80, d: 12 },
     durian: { n: 'ធុរេន', c: 11000, s: 21000, g: 120, d: 26 },
-    coco: { n: 'ដូង', c: 22000, s: 41500, g: 160, d: 44 },
   };
   // អាវុធ៖ p តម្លៃ · d កម្លាំង · cd វិនាទីរង់ចាំ · r ចម្ងាយ · arc មុំកាប់ · v ល្បឿនគ្រាប់ · pel ចំនួនគ្រាប់ · pierce ទម្លុះបានប៉ុន្មានក្បាល · pw របារកម្លាំងក្នុងផ្សារ
   const WEP = {
@@ -76,8 +74,8 @@
     },
     gun: {
       n: 'កាំភ្លើង',
-      p: 150000,
-      d: 6.5,
+      p: 200000,
+      d: 10,
       cd: 0.7,
       r: 350,
       v: 780,
@@ -86,21 +84,10 @@
       t: 'បាញ់គ្រាប់រាយ កាន់តែជិតកាន់តែខ្លាំង',
     },
     // New ones go last: rooms send a weapon as its place in this list. The shop sorts them by price.
-    sniper: {
-      n: 'កាំភ្លើងវែង',
-      p: 1200000,
-      d: 105,
-      cd: 1.15,
-      r: 640,
-      v: 800,
-      pierce: 6,
-      pw: 118,
-      t: 'បាញ់ឆ្ងាយជាងគេ ទម្លុះសត្វបាន ៦ ក្បាល',
-    },
     // boom = កម្លាំងផ្ទុះ ត្រូវសត្វទាំងអស់ក្នុងរង្វង់ BOOM
     rocket: {
       n: 'បាហ្សូកា',
-      p: 10000000,
+      p: 1200000,
       d: 75,
       cd: 1.2,
       r: 480,
@@ -110,8 +97,7 @@
       t: 'គ្រាប់ផ្ទុះ ត្រូវសត្វទាំងហ្វូងក្នុងពេលតែមួយ',
     },
   };
-  const BOOM = 110,
-    EGG = 1500;
+  const BOOM = 110;
   // សត្វ៖ hp ឈាម · v ល្បឿន · eat ល្បឿនស៊ី · full ស៊ីប៉ុន្មានឡូត៍ទើបឆ្អែត · dmg កម្លាំងបុក · b រង្វាន់ · br កម្លាំងបំបែករបង · c ទម្ងន់ក្នុងមួយរលក
   const ANI = {
     bird: { n: 'ចាប', hp: 1, v: 95, eat: 5, full: 1, b: 60, fly: 1, r: 12, c: 1, br: 0 },
@@ -162,7 +148,7 @@
       t: (l) =>
         ['ទប់សត្វជើងគោក តែស្វាឡើងរំលងបាន', 'រឹងជាងមុន ស្វាឡើងមិនរួច', 'រឹងមាំបំផុត ដំរីក៏បំបែកយូរដែរ', 'របងល្អបំផុតហើយ'][l] +
         '។ អ្នកភូមិជួសជុលឲ្យរាល់ព្រឹក',
-      p: (l) => [5000, 60000, 600000][l],
+      p: (l) => [5000, 60000, 800000][l],
     },
     {
       id: 'scare',
@@ -178,8 +164,7 @@
       t: () => `សត្វនៅជុំវិញភ្ញាក់ ឈប់ ២ វិនាទីកន្លះ (${touch ? 'ចុចរូបផាវក្បែរអាវុធ' : 'ចុច G'})`,
       p: () => rising(1500, 8),
     },
-    { id: 'dog', max: 3, n: () => 'ឆ្កែយាម', t: () => 'ដេញខាំសត្វដោយខ្លួនឯង', p: (l) => [18000, 90000, 350000][l] },
-    { id: 'tower', max: 2, n: () => 'ប៉មយាម', t: () => 'អ្នកយាមបាញ់ព្រួញជួយពូសុខ', p: (l) => [120000, 900000][l] },
+    { id: 'dog', max: 3, n: () => 'ឆ្កែយាម', t: () => 'ដេញខាំសត្វដោយខ្លួនឯង', p: (l) => [18000, 90000, 500000][l] },
   ];
   const FARM = [
     {
@@ -187,28 +172,21 @@
       max: LAND.length - 1,
       n: () => 'ពង្រីកដី',
       t: (l) => (l < LAND.length - 1 ? `ដីដាំធំជាងមុន៖ ${km(LAND[l + 1][0] * LAND[l + 1][1])} ឡូត៍` : 'ដីធំបំផុតហើយ'),
-      p: (l) => [12000, 70000, 350000, 1500000, 8000000][l],
+      p: (l) => [12000, 70000, 350000, 2500000, 13000000][l],
     },
     {
       id: 'sprink',
       max: 3,
       n: () => 'ម៉ាស៊ីនស្រោចទឹក',
       t: (l) => (l < 3 ? `ស្រោចទឹកខ្លួនឯង ${['មួយភាគបីនៃដី', 'ពីរភាគបីនៃដី', 'លើដីទាំងអស់'][l]}` : 'ស្រោចទឹកខ្លួនឯង លើដីទាំងអស់'),
-      p: (l) => [15000, 120000, 900000][l],
+      p: (l) => [15000, 120000, 2000000][l],
     },
     {
       id: 'ox',
       max: 3,
       n: () => 'គោភ្ជួរ',
       t: (l) => `ប្រមូលហើយ ដាំពូជដដែលឡើងវិញខ្លួនឯង ${['មួយភាគបីនៃដី', 'ពីរភាគបីនៃដី', 'លើដីទាំងអស់'][min(2, l)]}`,
-      p: (l) => [25000, 200000, 1500000][l],
-    },
-    {
-      id: 'hen',
-      max: 5,
-      n: () => 'មេមាន់',
-      t: () => `លក់ពងបាន ${riel(EGG)} រាល់ព្រឹក ក្នុងមួយក្បាល`,
-      p: (l) => 6000 + l * 3000,
+      p: (l) => [25000, 250000, 5000000][l],
     },
   ];
   const SELF = [
@@ -225,16 +203,6 @@
       n: () => 'តុកតុក',
       t: () => `ជិះលឿនជាងដើរ ហើយបុកសត្វឲ្យខ្ទាត (${button('T')} ដើម្បីឡើង ឬចុះ)`,
       p: () => 90000,
-    },
-    {
-      id: 'rod',
-      max: 3,
-      n: () => 'សន្ទូច',
-      t: (l) =>
-        l && l < 3
-          ? 'ត្រីស៊ីលឿនជាងមុន ហើយលក់បានថ្លៃជាងមុន'
-          : `ឈរក្បែរស្រះ ឬបឹង ហើយ${touch ? 'ចុចប៊ូតុងស' : 'ចុច E'}។ ពេលឆ្នុកលិច ចុចម្ដងទៀតភ្លាម!`,
-      p: (l) => [8000, 40000, 150000][l],
     },
     { id: 'life', n: () => 'ជីវិតបន្ថែម', t: () => 'មានជីវិតបានច្រើនបំផុត ៥', p: () => rising(8000, 120) },
   ];
@@ -260,13 +228,10 @@
     scare: 0,
     fire: 0,
     dog: 0,
-    tower: 0,
     sprink: 0,
-    hen: 0,
     juice: 2,
     ox: 0,
     tuk: 0,
-    rod: 0,
     tro: 0, // ពាន៖ មួយប៊ីតសម្រាប់មេសត្វនីមួយៗក្នុង LAIR
     dug: 0, // របស់ដែលរើសហើយថ្ងៃនេះ៖ មួយប៊ីតសម្រាប់របស់នីមួយៗក្នុង DAILY
     skin: 0,
@@ -413,30 +378,6 @@
         '#8b959e',
       );
       rr(7, 2, 5, 4, 2, '#2a2e34');
-    } else if (k === 'sniper') {
-      pa('M-17,-1 L2,-5 L26,-5 L26,1 L5,3 L-16,10Z', '#5c3a1c');
-      pa('M-17,-1 L2,-5 L26,-5 L26,-3 L3,-2 L-16,3Z', '#9a6431');
-      ln(
-        [
-          [22, -5],
-          [54, -5],
-        ],
-        3.2,
-        '#3a4048',
-      );
-      ln(
-        [
-          [26, -6],
-          [52, -6],
-        ],
-        1.1,
-        '#9aa4ab',
-      );
-      rr(51, -7.4, 5, 5, 1, '#2a2e34');
-      rr(6, -8, 2.4, 4, 1, '#2a2e34');
-      rr(15, -8, 2.4, 4, 1, '#2a2e34');
-      rr(2, -12.6, 19, 5.4, 2.7, '#2a2e34');
-      el(21, -10, 1.8, 3, '#8fdcec');
     } else if (k === 'rocket') {
       pa('M38,-10 L51,-3.5 L38,3Z', '#c22a3a');
       rr(-18, -10, 56, 13, 5, '#55663f');
@@ -1433,12 +1374,6 @@
       for (let y = -12; y < 8; y += 5) for (let x = -4; x <= 4; x += 4) el(x, y, 1.7, 2, '#e59d12');
       pa('M-13,16 Q-15,-4 -6,-6 Q-4,6 0,17Z', '#4c9a35');
       pa('M13,16 Q15,-2 6,-4 Q4,6 0,17Z', '#6bb845');
-    } else if (k === 'pump') {
-      el(0, 3, 17, 13, '#e8761f');
-      el(-9, 3, 7, 12, '#c95c14');
-      el(9, 3, 7, 12, '#f08b30');
-      el(0, 3, 7.6, 13, '#f79a3c');
-      pa('M-2,-9 Q-2,-17 6,-18 L7,-14 Q3,-13 3,-9Z', '#3f7a2c');
     } else if (k === 'pepper') {
       pa('M0,-18 Q3,0 -1,16', 0, '#3f7a2c', 2.4);
       for (let i = 0; i < 12; i++)
@@ -1452,15 +1387,6 @@
       el(-3, -1, 9, 10.6, '#a9c244');
       for (let y = -8; y <= 12; y += 5)
         for (let x = -8 + (abs(y + 8) % 10 ? 3 : 0); x <= 9; x += 6) pa(`M${x - 2.2},${y + 2} L${x},${y - 2.4} L${x + 2.2},${y + 2}Z`, '#5f7a1c');
-    } else if (k === 'coco') {
-      pa('M5,-10 L15,-23 L19,-22', 0, '#e2384a', 2.8);
-      el(0, 4, 16, 14.5, '#3f9a3c');
-      el(-3, 7, 11, 9, '#5cb84a');
-      el(0, -6, 11.5, 5, '#fff8ea');
-      el(0, -5.6, 8.4, 3.2, '#dff0f2');
-      pa('M-15,1 Q-11,-7 -11,-7 M15,1 Q12,-6 11,-7', 0, '#2f7a30', 2);
-      for (let i = 0; i < 5; i++) el(-10 + cos(i * 1.257) * 3.6, -9 + sin(i * 1.257) * 3.6, 2.6, 2.6, '#ff8ac0');
-      el(-10, -9, 2, 2, '#ffe27a');
     }
   }
   function crop(k, p, t, ripe, sd) {
@@ -1519,33 +1445,6 @@
           pa(`M${x},${round(-h)} l-4,-9 M${x},${round(-h)} l0,-11 M${x},${round(-h)} l4,-9`, 0, '#e6c56a', 2);
         if (ripe) at(x + 5, -h * 0.5, () => fruit('corn'), 0.55);
       });
-    } else if (k === 'pump') {
-      const L = [
-        [-19, -2],
-        [-9, -12],
-        [8, -13],
-        [19, -3],
-        [-13, 7],
-        [14, 8],
-      ];
-      L.forEach(([x, y], i) => {
-        const q = (0.4 + p * 0.6) * (i % 2 ? 8.6 : 9.8);
-        el(x * (0.4 + p * 0.6), y * (0.4 + p * 0.6) - 3, q, q * 0.72, i % 2 ? '#6bb845' : '#4c9a35');
-      });
-      if (p > 0.45) {
-        const q = cl((p - 0.45) / 0.55, 0.15, 1);
-        at(0, -5, () => fruit(k), q);
-      }
-    } else if (k === 'coco') {
-      const h = 16 + p * 38,
-        q = 0.4 + p * 0.6;
-      pa(`M-3,6 Q${round(5 * q)},${round(-h * 0.5)} 0,${round(-h)}`, 0, '#8a6a4a', 6.5 * q);
-      for (let i = 1; i < 5; i++) pa(`M${round(-3 + 3.5 * q)},${round(6 - (h * i) / 5)} l5,-1`, 0, '#6b4a30', 1.4);
-      for (const [x, y, c] of [[-25, 6, '#2f7a30'], [25, 6, '#2f7a30'], [-21, -8, '#3f8f35'], [21, -8, '#3f8f35'], [-9, -17, '#57a544'], [9, -17, '#57a544']])
-        pa(`M0,${round(-h)} Q${round(x * 0.55 * q)},${round(-h + (y - 13) * q)} ${round(x * q)},${round(-h + y * q)} Q${round(x * 0.5 * q)},${round(-h + (y - 2) * q)} 0,${round(-h)}Z`, c, c, 2);
-      if (p > 0.62)
-        for (const [x, y] of [[-6, 6], [6, 6], [0, 10]]) el(x, -h + y, 6.4 * cl((p - 0.5) * 2, 0.3, 1), 6.8 * cl((p - 0.5) * 2, 0.3, 1), ripe ? '#5cb84a' : '#3f7a35');
-      if (ripe) for (const [x, y] of [[-8, 4], [4, 4], [-2, 8]]) el(x, -h + y, 1.8, 1.4, '#d8f5b0');
     } else if (k === 'durian') {
       const h = 10 + p * 24,
         q = 0.35 + p * 0.65;
@@ -1590,28 +1489,6 @@
         for (let i = 0; i < 7; i++) el(i % 2 ? 7 : -7, -9 - i * 6, 3, 4.6, ripe ? '#c22a3a' : '#8ed06a');
     }
     X.restore();
-  }
-  function hen(t, i) {
-    const p = max(0, sin(t * 2.2 + i * 1.9)) * 5,
-      c = ['#fff4e0', '#b8682e', '#f0c987'][i % 3],
-      w = ['#e8d3b0', '#8f4a1c', '#cf9f56'][i % 3];
-    shade(9);
-    ln(
-      [
-        [-1, -5],
-        [-1, 0],
-        [2, 0],
-      ],
-      1.5,
-      '#e59d12',
-    );
-    pa('M-6,-13 Q-17,-22 -15,-10 Q-12,-4 -5,-6Z', w);
-    el(0, -10, 9.4, 7, c);
-    el(-1.6, -10, 5.6, 4, w, 0.2);
-    el(8, -17 + p, 4.6, 4.8, c);
-    pa(`M5,${-21 + p} q1,-4 3,-1 q2,-3 3,1Z`, '#c22a3a');
-    pa(`M12,${-18 + p} l5,1.6 l-5,1.6Z`, '#ffb52e');
-    el(9.4, -18 + p, 0.9, 1.1, '#160b06');
   }
   const STAR = 'M0,-6 L1.7,-1.7 L6,0 L1.7,1.7 L0,6 L-1.7,1.7 L-6,0 L-1.7,-1.7Z';
   // តុកតុក៖ ផ្នែកក្រោយ រួចអ្នកបើក រួចផ្នែកមុខ
@@ -1724,72 +1601,6 @@
       1,
       sin(t * 1.8) * 0.04,
     );
-  }
-  function tower(t) {
-    shade(34, 11);
-    ln(
-      [
-        [-24, 0],
-        [-17, -86],
-      ],
-      5.5,
-      '#6b4a22',
-    );
-    ln(
-      [
-        [24, 0],
-        [17, -86],
-      ],
-      5.5,
-      '#8d6a34',
-    );
-    ln(
-      [
-        [-22, -20],
-        [19, -62],
-      ],
-      3.4,
-      '#a98848',
-    );
-    ln(
-      [
-        [22, -20],
-        [-19, -62],
-      ],
-      3.4,
-      '#8d6a34',
-    );
-    at(0, -86, () => farmer(t, 0, 'bow', 0.1), 0.72);
-    rr(-25, -92, 50, 10, 3, '#a98848');
-    rr(-25, -106, 50, 5, 2, '#8d6a34');
-    [-22, -8, 8, 22].forEach((x) =>
-      ln(
-        [
-          [x, -104],
-          [x, -88],
-        ],
-        3,
-        '#a98848',
-      ),
-    );
-    ln(
-      [
-        [-22, -104],
-        [-20, -134],
-      ],
-      3.4,
-      '#6b4a22',
-    );
-    ln(
-      [
-        [22, -104],
-        [20, -134],
-      ],
-      3.4,
-      '#8d6a34',
-    );
-    pa('M-35,-130 Q-10,-138 0,-160 Q10,-138 35,-130 Q0,-122 -35,-130Z', '#d9b45a');
-    pa('M-35,-130 Q-10,-138 0,-160 Q-4,-138 -8,-126 Q-24,-126 -35,-130Z', '#b08a38');
   }
   function palm(h, lean = 0) {
     shade(26, 8);
@@ -1922,7 +1733,7 @@
         '#6b3f1e',
       );
     [
-      ['pump', -44],
+      ['rice', -44],
       ['durian', -14],
       ['corn', 14],
       ['pepper', 42],
@@ -2610,7 +2421,6 @@
     omens = [], // តំបន់ក្រហមដែលមេសត្វហៀបនឹងវាយ
     darts = [], // បន្លាប្រមា និងដុំភ្លើងនាគ
     dogs = [],
-    guards = [],
     queue = [],
     rep = null,
     cam = { x: 0, y: 0 },
@@ -2679,10 +2489,6 @@
       [x0 + 16, y1 - 4],
     ][i];
   };
-  const twPos = (i) => {
-    const [x0, y0, x1, y1] = FE.r;
-    return i ? [x1 + 44, y1 - 30] : [x0 - 44, y1 - 30];
-  };
   function sync() {
     geo();
     const n = FE.length;
@@ -2690,8 +2496,6 @@
     while (dogs.length < S.dog)
       dogs.push({ x: FX - 120 + dogs.length * 70, y: FE.r[3] + 36, d: 1, cd: 0, mv: 0 });
     dogs.length = S.dog;
-    while (guards.length < S.tower) guards.push({ cd: 1 });
-    guards.length = S.tower;
   }
   const say = (x, y, s, c = '#fff') => {
     texts.push({ x, y, s, c, l: 1.1 });
@@ -2860,10 +2664,6 @@
       if (!faint) h.hp = min(100, h.hp + 40);
       h.down = 0;
     }
-    if (S.hen) {
-      rep.egg = S.hen * EGG;
-      earn(rep.egg);
-    }
     sfx('dawn');
     bars();
     save();
@@ -3025,7 +2825,7 @@
       k = min(1, 86 / (hypot(dx, dy) || 1));
     return [h.x + dx * k, h.y + dy * k];
   };
-  const nibble = () => (1.3 + R() * 2.6) / (0.75 + 0.25 * S.rod);
+  const nibble = () => 1.3 + R() * 2.6;
   // ចុចម្ដងបោះសន្ទូច ចុចម្ដងទៀតពេលត្រីស៊ី
   function angle() {
     if (P.tug || P.mv) return;
@@ -3064,7 +2864,7 @@
     const k = Object.keys(FISH).find((k) => (q -= FISH[k].p) < 0) || 'riel',
       f = FISH[k],
       [x, y] = cork(h),
-      b = round((f.v * (60 + 60 * S.day) * [1, 2.5, 5][S.rod - 1]) / 10) * 10;
+      b = round((f.v * (40 + 30 * S.day)) / 10) * 10;
     burst(x, y, ['#8fdcec', '#46b0d8', '#fff'], 14, 130);
     toss(k, x, y, h);
     if (b) earn(b);
@@ -3550,7 +3350,7 @@
   function ctx() {
     if (nearShop()) return 'shop';
     const i = under(P.x, P.y);
-    if (i < 0) return S.rod && !P.ride && shore(P) ? 'fish' : '';
+    if (i < 0) return !P.ride && shore(P) ? 'fish' : '';
     const p = S.plots[i];
     if (!p.c) return 'plant';
     if (p.g >= 1) return 'pick';
@@ -3855,33 +3655,9 @@
       } else if (n && o.cd <= 0) {
         o.cd = 0.55;
         const an = n.ang;
-        hit(n, 1.6 + S.day * 0.12, atan2(n.y - o.y, n.x - o.x));
+        hit(n, 2 + S.day * 0.16, atan2(n.y - o.y, n.x - o.x));
         n.ang = an;
         if (R() < 0.3) sfx('bark');
-      }
-    });
-    guards.forEach((o, i) => {
-      o.cd -= dt;
-      const [x, y] = twPos(i);
-      if (o.cd <= 0) {
-        const n = nearest(x, y, 330);
-        if (n) {
-          o.cd = 1.05;
-          const q = atan2(n.y - ANI[n.k].r * 0.6 - n.z - (y - 100), n.x - x);
-          emit('g', x, y - 100, q);
-          shots.push({
-            x,
-            y: y - 100,
-            vx: cos(q) * 560,
-            vy: sin(q) * 560,
-            d: 3.4 + S.day * 0.15,
-            l: 0.8,
-            k: 'bow',
-            n: 1,
-            h: [],
-          });
-          sfx('bow');
-        }
       }
     });
   }
@@ -4257,14 +4033,6 @@
           fence(s, S.fhp[i]);
         }),
       );
-    // មាន់ចូលទ្រុងពេលយប់
-    if (S.ph === 'day')
-      for (let i = 0; i < S.hen; i++) {
-        const q = t * 0.45 + i * 2.1,
-          x = 150 + i * 27 + sin(q) * 20,
-          y = 396 + (i % 2) * 24 + cos(q * 0.8) * 7;
-        add(y, () => at(x, y, () => hen(t, i), cos(q) > 0 ? 1 : -1, 1));
-      }
     // ខ្សែសន្ទូច និងឆ្នុក
     for (const h of team()) {
       if (!h.fish || h.down > 0 || !shore(h)) continue;
@@ -4304,10 +4072,6 @@
       const [x, y] = scPos(i);
       add(y, () => at(x, y, () => scarecrow(t + i)));
     }
-    guards.forEach((o, i) => {
-      const [x, y] = twPos(i);
-      add(y, () => at(x, y, () => tower(t), i ? -1 : 1, 1));
-    });
     dogs.forEach((o) =>
       add(o.y, () =>
         at(
@@ -4438,23 +4202,6 @@
             rr(-13, -4, 20, 8, 3, '#55663f');
             pa('M7,-4 L16,0 L7,4Z', '#c22a3a');
             pa('M-13,-4 L-18,-8 L-7,-4Z M-13,4 L-18,8 L-7,4Z', '#333f26');
-          } else if (s.k === 'sniper') {
-            ln(
-              [
-                [-46, 0],
-                [0, 0],
-              ],
-              2.6,
-              '#bfeaff88',
-            );
-            ln(
-              [
-                [-16, 0],
-                [3, 0],
-              ],
-              3.4,
-              '#ffffff',
-            );
           } else if (s.k === 'gun') {
             ln(
               [
@@ -4535,10 +4282,6 @@
       lamp(HX, 250, 150, 0.85);
       lamp(MX, 280, 130, 0.8);
       for (const [x, y, r] of LIGHTS) lamp(x, y, r, 0.75);
-      guards.forEach((o, i) => {
-        const p = twPos(i);
-        lamp(p[0], p[1] - 100, 150, 0.8);
-      });
       for (const r of rings) lamp(r.x, r.y, r.r * 2.4, r.l);
       g.imageSmoothingEnabled = true;
       g.drawImage(LC, 0, 0, W, H);
@@ -4841,10 +4584,6 @@
       noise(0.28, 0.3, 1500);
       tone(120, 0.2, 'square', 0.09, 45);
     },
-    sniper: () => {
-      noise(0.4, 0.32, 1100);
-      tone(100, 0.3, 'square', 0.1, 36);
-    },
     fire: () => {
       noise(0.45, 0.28, 3200);
       for (let i = 0; i < 6; i++) tone(260 + (i % 3) * 90, 0.05, 'square', 0.09, 70, i * 0.07);
@@ -4955,8 +4694,8 @@
     if (who >= 0) at(-1, k === 'apsara' ? 43 : 41, () => farmer(0, 0, '', 1.35, 1, 0, KR[0], who), k === 'apsara' ? 0.93 : 0.98);
     else if (CROP[k]) at(0, 2, () => fruit(k), 1.05);
     else if (WEP[k]) {
-      const q = { gun: 0.8, bow: 0.92, sniper: 0.62, rocket: 0.62 }[k] || 1,
-        o = { gun: 14, bow: 13, sword: 17, stick: 13, sniper: 19, rocket: 14 }[k];
+      const q = { gun: 0.8, bow: 0.92, rocket: 0.62 }[k] || 1,
+        o = { gun: 14, bow: 13, sword: 17, stick: 13, rocket: 14 }[k];
       at(-o * 0.7 * q, o * 0.7 * q, () => weapon(k), q, q, -PI / 4);
     } else if (k === 'water') pa('M0,-18 Q16,2 10,11 Q0,22 -10,11 Q-16,2 0,-18Z', '#36a3cf');
     else if (k === 'plant') {
@@ -4990,7 +4729,7 @@
       }
       pa('M0,-14 Q1,-18 5,-19', 0, '#8a5a30', 1.8);
       at(7, -19, () => pa('M0,-6 L1.6,-1.6 L6,0 L1.6,1.6 L0,6 L-1.6,1.6 L-6,0 L-1.6,-1.6Z', '#ffb52e'));
-    } else if (k === 'rod' || k === 'fish') {
+    } else if (k === 'fish') {
       at(-15, 17, () => weapon('rod'), 0.86, 0.86, -1.02);
       pa('M9,-20 Q19,-10 15,1', 0, '#8b959e', 1.4);
       at(10, 9, () => catchOf('riel'), 0.72, 0.72, -0.35);
@@ -5007,7 +4746,6 @@
         tukBack();
         tukFront(0, 0);
       }, 0.44);
-    else if (k === 'hen') at(2, 15, () => hen(4.2, 0), 1.4);
     else if (k === 'juice') {
       ln(
         [
@@ -5040,7 +4778,6 @@
       at(-8, 0, () => crop('rice', 0.5, 0, 0, 0), 0.5);
       at(9, 8, () => crop('rice', 0.5, 0, 0, 0), 0.5);
     } else if (k === 'scare') at(0, 20, () => scarecrow(0), 0.58);
-    else if (k === 'tower') at(0, 21, () => tower(0), 0.27);
     else if (k.startsWith('fence')) {
       const f = S.fence;
       S.fence = +k[5] || 1;
@@ -5180,6 +4917,7 @@
     bared = +localStorage.getItem('psok-bag') || 0;
   } catch (e) {}
   const guide = () => {
+    if (P.fish) return 'ពេលឆ្នុកលិច ចុចម្ដងទៀតភ្លាម ដើម្បីទាញត្រី!';
     if (!bared && S.tut >= 5 && S.ph === 'day' && S.t < 20 && Object.values(HAVE).some((f) => f().length > SLOT))
       return `របស់ផ្សេងទៀតនៅក្នុងកាបូប${touch ? '' : ' (ចុច Tab)'}។ បើកវា ដើម្បីជ្រើសរបស់ដែលចង់ប្រើ`;
     if (toured || S.tut < 5) return '';
@@ -5461,7 +5199,7 @@
       s = Object.entries(CROP).find(([a, b]) => b.d === S.day);
     open(
       `<header class="krama"><h2 id="bt">${ft ? nick() + 'សន្លប់' : 'ភ្លឺហើយ!'}</h2><span class="chip">ថ្ងៃទី ${km(S.day)}</span></header><div id="in">${ft ? `<p class="note">អ្នកភូមិជួយសង្គ្រោះ${nick()}ទាន់។ បាត់ជីវិតមួយ និងលុយ ${riel(rep.lostM)}។ យប់នេះ សត្វនឹងមកតិចជាងមុន។</p>` : ''}
- <div class="row"><span>ដេញសត្វបាន</span><b>${km(c.reduce((a, b) => a + b[1], 0))} ក្បាល</b></div><div class="row"><span>រង្វាន់ពីភូមិ</span><b class="up">${riel(rep.b)}</b></div>${rep.egg ? `<div class="row"><span>លក់ពងមាន់</span><b class="up">${riel(rep.egg)}</b></div>` : ''}<div class="row"><span>ដំណាំបាត់បង់</span><b>${km(rep.lost)} ឡូត៍</b></div>
+ <div class="row"><span>ដេញសត្វបាន</span><b>${km(c.reduce((a, b) => a + b[1], 0))} ក្បាល</b></div><div class="row"><span>រង្វាន់ពីភូមិ</span><b class="up">${riel(rep.b)}</b></div><div class="row"><span>ដំណាំបាត់បង់</span><b>${km(rep.lost)} ឡូត៍</b></div>
  ${S.day === GOAL ? '<p class="note"><b>នេះជាយប់ចុងក្រោយ!</b> ការពារយប់នេះឲ្យបាន ដើម្បីឈ្នះ។</p>' : ''}${won.map((k) => `<div class="new">${cv(k)}<div><b>ឈ្នះ${ANI[k].n}!</b><br>ពាន ${km(cups().length)}/${km(LAIR.length)} · អាវុធខ្លាំងជាងមុន ${km(cups().length * 5)}% និងបានរបស់ប្រើ ២ មុខ${rep.heart ? ' ព្រមទាំងជីវិតមកវិញ ១' : ''}</div></div>`).join('')}${boss ? `<div class="new">${cv(boss)}<div><b>យប់នេះ ${ANI[boss].n}នឹងមក!</b><br>${NT[boss]}</div></div>` : ''}${s ? `<div class="new">${cv(s[0])}<div><b>ពូជថ្មី៖ ${s[1].n}</b><br>ពូជ ${riel(s[1].c)} លក់បានប្រហែល ${riel(s[1].s)}</div></div>` : ''}${k ? `<div class="new">${cv(k)}<div><b>យប់នេះ ${ANI[k].n}នឹងមក</b><br>${named(NT[k])}</div></div>` : ''}</div>${foot(['play', 'ធ្វើចម្ការ'], ['shop', 'ទៅផ្សារ'])}`,
       's',
     );
@@ -5513,7 +5251,7 @@
   }
   const HELP = touch
     ? 'អូសលើអេក្រង់ដើម្បីដើរ។ ប៊ូតុងពណ៌សប្រើដាំ ស្រោចទឹក និងស្ទូចត្រី ប៊ូតុងក្រហមប្រើវាយសត្វ។'
-    : 'ដើរ៖ WASD ឬព្រួញ · វាយ៖ Space ឬចុចម៉ៅស៍ · ដាំ ស្រោចទឹក និងស្ទូចត្រី៖ E · ប្ដូរពូជ៖ Q · អាវុធ៖ 1–6, R ឬកង់ម៉ៅស៍ · របស់ប្រើ៖ ចុចអក្សរដែលនៅលើរូបវា · ផ្សារ៖ B · ផែនទី៖ N';
+    : 'ដើរ៖ WASD ឬព្រួញ · វាយ៖ Space ឬចុចម៉ៅស៍ · ដាំ ស្រោចទឹក និងស្ទូចត្រី៖ E · ប្ដូរពូជ៖ Q · អាវុធ៖ 1–5, R ឬកង់ម៉ៅស៍ · របស់ប្រើ៖ ចុចអក្សរដែលនៅលើរូបវា · ផ្សារ៖ B · ផែនទី៖ N';
   function pause() {
     open(
       `<header class="krama"><h2 id="bt">ផ្អាក</h2></header><div id="in"><p class="note">${HELP}</p><p class="note">សត្វមិនស្លាប់ទេ វារត់ត្រឡប់ចូលព្រៃវិញ។ ${S.day >= GOAL ? 'នេះជាយប់ចុងក្រោយ! ការពារយប់នេះឲ្យបាន ដើម្បីឈ្នះ។' : `ការពារឲ្យបាន ${km(GOAL)} យប់ដើម្បីឈ្នះ។ នៅសល់ ${km(GOAL + 1 - S.day)} យប់ទៀត។`}</p>${Net.room ? '<p class="note">ពេលលេងជាមួយគ្នា ចម្ការមិនឈប់ទេ ទោះបើកផ្ទាំងនេះក៏ដោយ។</p>' : ''}<button class="btn w wide" data-m="mute">សំឡេង៖ ${mute ? 'បិទ' : 'បើក'}</button>${Net.user ? `<button class="btn w wide" data-m="room">${Net.room ? 'បន្ទប់លេង' : 'អញ្ជើញមិត្តមកជួយ'}</button>` : ''}${visiting ? '' : `<p class="note" id="svd">${esc(saved())}</p>`}</div>${foot(['title', visiting ? 'ចេញពីបន្ទប់' : 'ទំព័រដើម'], ['play', 'លេងបន្ត'])}`,
@@ -5906,7 +5644,7 @@ ${r.players.map((p) => `<div class="row"><span><i class="dot" style="background:
     if (d.k === 'm') {
       h.mv = d.m ? 1 : 0;
       h.ride = d.r && S.tuk && h.down <= 0 ? 1 : 0;
-      h.fish = d.e && S.rod ? 1 : 0;
+      h.fish = d.e ? 1 : 0;
       if (h.sw <= 0) h.d = d.d < 0 ? -1 : 1;
       return;
     }
@@ -5925,7 +5663,7 @@ ${r.players.map((p) => `<div class="row"><span><i class="dot" style="background:
     if (d.k === 'x') return (has(ACT, d.id) ? ACT[d.id] : bang)(h);
     // The guest's own screen runs the float; what was on the hook is decided here.
     if (d.k === 'c') {
-      if (!S.rod || h.reel > clock || !shore({ x: num(d.x, WL, WW), y: num(d.y, 0, WH) })) return;
+      if (h.reel > clock || !shore({ x: num(d.x, WL, WW), y: num(d.y, 0, WH) })) return;
       h.reel = clock + 1;
       return reel(h);
     }
@@ -6103,10 +5841,6 @@ ${r.players.map((p) => `<div class="row"><span><i class="dot" style="background:
       if (!h || !has(WEP, v[4])) return;
       h.wep = v[4];
       swing(h, num(v[3], -7, 7));
-    } else if (k === 'g') {
-      const q = num(v[2], -7, 7);
-      const s = { x: pos(v[0]), y: pos(v[1]), vx: cos(q) * 560, vy: sin(q) * 560, l: 0.8, k: 'bow', n: 1, h: [] };
-      shots.push(s);
     } else if (k === 'k' && v[0] === P.id) {
       P.x = cl(P.x + num(v[1], -40, 40), WL + 24, WW - 24);
       P.y = cl(P.y + num(v[2], -40, 40), HZ + 60, WH - 14);
@@ -6127,7 +5861,7 @@ ${r.players.map((p) => `<div class="row"><span><i class="dot" style="background:
       const r = v[2] || {},
         ch = {};
       for (const a of AK) if (r.ch && r.ch[a]) ch[a] = num(r.ch[a], 0, 9999);
-      rep = { ch, b: num(r.b), lost: num(r.lost, 0, 9999), lostM: num(r.lostM), egg: num(r.egg), heart: r.heart ? 1 : 0 };
+      rep = { ch, b: num(r.b), lost: num(r.lost, 0, 9999), lostM: num(r.lostM), heart: r.heart ? 1 : 0 };
       report(num(v[0], 1, 9999), v[1] ? 1 : 0);
     }
   }
@@ -6283,8 +6017,9 @@ ${r.players.map((p) => `<div class="row"><span><i class="dot" style="background:
       basket: [20000, 70000, 180000], cart: [20000, 60000, 160000], shoes: [8000, 30000, 80000], rain: [6000, 6000, 6000], giant: [4000, 4000, 4000],
       sling: [4000], gold: [300000], trap: [1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000], bait: [1200, 1200, 1200, 1200, 1200],
       fert: [10000, 40000, 120000], armor: [12000, 45000, 120000], sharp: [30000, 90000, 200000],
+      sniper: [220000], tower: [60000, 130000], hen: [6000, 9000, 12000, 15000, 18000], rod: [8000, 40000, 150000],
     },
-    WILT = { mango: [19000, 38000], gem: [100000, 190000], rbow: [150000, 290000], moon: [220000, 430000], dragon: [7500, 15000], jack: [28000, 55000], grice: [60000, 115000], melon: [1800, 4100] },
+    WILT = { mango: [19000, 38000], gem: [100000, 190000], rbow: [150000, 290000], moon: [220000, 430000], dragon: [7500, 15000], jack: [28000, 55000], grice: [60000, 115000], melon: [1800, 4100], pump: [800, 2000], coco: [40000, 78000] },
     // The market changed its prices once. Farms from before that have a field `won`, later ones do not.
     LATER = {
       ...GONE,
@@ -6292,10 +6027,14 @@ ${r.players.map((p) => `<div class="row"><span><i class="dot" style="background:
       hive: [9000, 40000, 150000], volt: [15000, 120000, 900000], cannon: [250000, 1500000], pet: [4000000],
       basket: [20000, 150000, 900000], cart: [20000, 150000, 1200000], shoes: [8000, 60000, 400000],
       gold: [1400000], fert: [10000, 100000, 800000], armor: [12000, 120000, 900000], sharp: [30000, 400000, 5000000],
+      sniper: [2800000], tower: [120000, 900000],
     },
-    WILTED = { dragon: [7000, 13500], jack: [16000, 30000], grice: [30000, 56000], melon: [1800, 3900] };
+    WILTED = { dragon: [7000, 13500], jack: [16000, 30000], grice: [30000, 56000], melon: [1800, 3900], pump: [800, 1900], coco: [22000, 41500] };
   function refund(s) {
-    const [paid, fruit] = 'won' in s ? [GONE, WILT] : ['basket' in s ? LATER : { ...LATER, gold: [700000] }, WILTED];
+    const [paid, fruit] =
+      'won' in s
+        ? [GONE, WILT]
+        : ['basket' in s ? LATER : { ...LATER, gold: [700000], sniper: ['trap' in s ? 2400000 : 1200000] }, WILTED];
     let n = num(s.haul); // fruit that was on its way in the rocket
     for (const k in paid) {
       const l = Array.isArray(s.own) && s.own.includes(k) ? 1 : floor(num(s[k], 0, paid[k].length));
@@ -6315,11 +6054,9 @@ ${r.players.map((p) => `<div class="row"><span><i class="dot" style="background:
     int('fence', 0, 3);
     int('scare', 0, 4);
     int('fire', 0, 5);
-    int('hen', 0, 5);
     int('juice', 0, 5);
     int('ox', 0, 3);
     int('tuk', 0, 1);
-    int('rod', 0, 3);
     int('tro', 0, 2 ** LAIR.length - 1);
     int('dug', 0, 2 ** DAILY.length - 1);
     o.skin = skin(s.skin);
@@ -6327,7 +6064,6 @@ ${r.players.map((p) => `<div class="row"><span><i class="dot" style="background:
       o.belt = [WEP, Object.fromEntries(USE), CROP].map((q, i) => [...new Set(Array.isArray(s.belt[i]) ? s.belt[i].slice(0, 40) : [])].filter((k) => typeof k === 'string' && has(q, k)));
     int('sprink', 0, 3);
     int('dog', 0, 3);
-    int('tower', 0, 2);
     int('tut', 0, 9);
     int('ease', 0, 3);
     int('chased', 0, 1e9);
@@ -6439,7 +6175,6 @@ ${r.players.map((p) => `<div class="row"><span><i class="dot" style="background:
     parts = [];
     texts = [];
     dogs = [];
-    guards = [];
     rings = [];
     flies = [];
     omens = [];
