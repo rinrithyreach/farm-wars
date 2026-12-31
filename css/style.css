@@ -772,6 +772,10 @@ h2,
     left: 10px;
     top: 210px;
   }
+  /* No bag to show: the seeds move up into its place. */
+  #sack[hidden] + #seeds {
+    top: 150px;
+  }
   /* Ends above the round buttons; on short phones the list scrolls. */
   #weps {
     right: 6px;
@@ -1201,11 +1205,17 @@ input {
     top: 162px;
     bottom: 8px;
   }
+  #sack[hidden] + #seeds {
+    top: 112px;
+  }
   #hud:has(#bRoom:not([hidden])) #sack {
     top: 146px;
   }
   #hud:has(#bRoom:not([hidden])) #seeds {
     top: 196px;
+  }
+  #hud:has(#bRoom:not([hidden])) #sack[hidden] + #seeds {
+    top: 146px;
   }
   #hud #map:not(.big) {
     left: 72px;
