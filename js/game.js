@@ -146,7 +146,7 @@
   // មេសត្វមករាល់ ៥ យប់ វេនគ្នា។ New ones go last: the trophies of a farm name them by their place here.
   const LAIR = ['kboar', 'kmonk', 'yeak', 'naga'];
   const lair = (n) => (n > 0 && n % 5 === 0 && LAIR[(n / 5 - 1) % LAIR.length]) || '';
-  const bossHp = (n) => max(100, 0.55 * n * n + 26 * n - 50),
+  const bossHp = (n) => max(30, 0.5 * n * n + 3 * n),
     prize = (n) => 3000 * max(5, n);
   // FROM = សត្វចាប់ផ្ដើមមកពីយប់ទីប៉ុន្មាន · FHP = ឈាមរបងតាមកម្រិត
   const FROM = { bird: 1, rat: 1, monkey: 2, boar: 4, rabbit: 6, deer: 8, buff: 12, bat: 14, snake: 17, croc: 21, porc: 24, tiger: 28, locust: 32, wolf: 36, bear: 42, rhino: 48 };
@@ -268,7 +268,7 @@
       t: (l) => `អាវុធទាំងអស់ខ្លាំងជាងមុន ${km(10 * min(3, l + 1))}%`,
       p: (l) => [30000, 400000, 5000000][l],
     },
-    { id: 'life', n: () => 'ជីវិតបន្ថែម', t: () => 'មានជីវិតបានច្រើនបំផុត ៥', p: () => rising(30000, 500) },
+    { id: 'life', n: () => 'ជីវិតបន្ថែម', t: () => 'មានជីវិតបានច្រើនបំផុត ៥', p: () => rising(8000, 120) },
   ];
 
   // ទិន្នន័យពេលចាប់ផ្ដើមហ្គេមថ្មី (លុយ ជីវិត ឈាម ...)
@@ -277,7 +277,7 @@
     day: 1,
     ph: 'day',
     t: 0,
-    money: 3000,
+    money: 5000,
     lives: 3,
     hp: 100,
     seed: 'rice',
@@ -297,7 +297,7 @@
     sprink: 0,
     fert: 0,
     hen: 0,
-    juice: 0,
+    juice: 2,
     bait: 0,
     ox: 0,
     armor: 0,
@@ -308,6 +308,7 @@
     dug: 0, // របស់ដែលរើសហើយថ្ងៃនេះ៖ មួយប៊ីតសម្រាប់របស់នីមួយៗក្នុង DAILY
     skin: 0,
     tut: 0,
+    ease: 0, // យប់ដែលសន្លប់ជាប់គ្នា៖ សត្វមកតិចជាងមុន រហូតការពារបានវិញ
     chased: 0,
     earned: 0,
   });
@@ -2846,11 +2847,13 @@
     if (n > 0) S.earned += n;
   };
 
+  // After a lost night fewer animals come and the boss is weaker, until the farm holds again.
+  const mercy = () => 1 - 0.25 * S.ease;
   function wave(n) {
     const L = [],
       av = Object.keys(FROM).filter((k) => FROM[k] <= n);
     // អ្នកលេងកាន់តែច្រើន សត្វកាន់តែច្រើន
-    let b = (4 + n * 2.6 + n * n * 0.02) * (1 + 0.5 * mates.size);
+    let b = (3 + n * 2.2 + n * n * 0.017) * (1 + 0.5 * mates.size) * mercy();
     av.forEach((k) => {
       if (FROM[k] === n) {
         L.push(k);
@@ -2889,7 +2892,7 @@
       x = PX - 75 + R() * 60;
       y = PY + 30 + R() * 30;
     }
-    const hp = a.boss ? bossHp(n) * (1 + 0.6 * mates.size) : a.hp * (1 + 0.09 * (n - 1));
+    const hp = a.boss ? bossHp(n) * (1 + 0.6 * mates.size) * mercy() : a.hp * (1 + 0.07 * (n - 1));
     beasts.push({
       id: ++uid,
       k,
@@ -2956,6 +2959,7 @@
     queue = [];
     // Fainting on the last night does not end the farm: that night comes once more.
     if (!faint || n < GOAL) S.day++;
+    S.ease = cl(S.ease + (faint ? 1 : -1), 0, 3);
     S.dug = 0;
     S.ph = 'day';
     S.t = 0;
@@ -2985,7 +2989,7 @@
   }
   function faint() {
     S.lives--;
-    const l = round((S.money * 0.2) / 100) * 100;
+    const l = round((S.money * 0.1) / 100) * 100;
     S.money -= l;
     rep.lostM = l;
     team().forEach((h, i) => {
@@ -3018,9 +3022,10 @@
   }
 
   // អ្នកលេង h ត្រូវរបួស d ពីទិស q។ ត្រឡប់ true បើយប់ចប់
+  // The first nights hurt less.
   function maul(h, d, q, far = 24) {
     if (h.down > 0 || h.off) return false;
-    const dmg = d * (1 - 0.15 * S.armor) * (h.ride ? 0.6 : 1);
+    const dmg = d * min(0.5, 0.3 + S.day * 0.01) * (1 - 0.15 * S.armor) * (h.ride ? 0.6 : 1);
     h.hp -= dmg;
     h.hurt = 0.35;
     h.x += cos(q) * far;
@@ -3470,6 +3475,12 @@
     a.leap = null;
     S.tro |= 1 << LAIR.indexOf(a.k);
     for (const k of ['fire', 'juice', 'bait']) S[k] = min(5, S[k] + 1);
+    // A lost heart comes back with every boss, so one bad night is not the end.
+    if (S.lives < 3) {
+      S.lives++;
+      if (rep) rep.heart = 1;
+      say(a.x, a.y - 164, 'ជីវិត +១', '#ff9aa8');
+    }
     unwarn();
     darts = [];
     banner(`ឈ្នះ${ANI[a.k].n}ហើយ!`);
@@ -3769,7 +3780,7 @@
         h.down = 0;
         h.hp = 50;
       }
-      if (dayT && h.down <= 0) h.hp = min(100, h.hp + dt * 1.5);
+      if (h.down <= 0) h.hp = min(100, h.hp + dt * (dayT ? 1.5 : 1));
       trample(h);
     }
     if (K.Space || K.KeyJ || F.a || P.md) attack(P);
@@ -5663,9 +5674,9 @@
       k = S.day === HERD ? 'eleph' : Object.keys(FROM).find((k) => FROM[k] === S.day),
       s = Object.entries(CROP).find(([a, b]) => b.d === S.day);
     open(
-      `<header class="krama"><h2 id="bt">${ft ? nick() + 'សន្លប់' : 'ភ្លឺហើយ!'}</h2><span class="chip">ថ្ងៃទី ${km(S.day)}</span></header><div id="in">${ft ? `<p class="note">អ្នកភូមិជួយសង្គ្រោះ${nick()}ទាន់។ បាត់ជីវិតមួយ និងលុយ ${riel(rep.lostM)}។</p>` : ''}
+      `<header class="krama"><h2 id="bt">${ft ? nick() + 'សន្លប់' : 'ភ្លឺហើយ!'}</h2><span class="chip">ថ្ងៃទី ${km(S.day)}</span></header><div id="in">${ft ? `<p class="note">អ្នកភូមិជួយសង្គ្រោះ${nick()}ទាន់។ បាត់ជីវិតមួយ និងលុយ ${riel(rep.lostM)}។ យប់នេះ សត្វនឹងមកតិចជាងមុន។</p>` : ''}
  <div class="row"><span>ដេញសត្វបាន</span><b>${km(c.reduce((a, b) => a + b[1], 0))} ក្បាល</b></div><div class="row"><span>រង្វាន់ពីភូមិ</span><b class="up">${riel(rep.b)}</b></div>${rep.egg ? `<div class="row"><span>លក់ពងមាន់</span><b class="up">${riel(rep.egg)}</b></div>` : ''}<div class="row"><span>ដំណាំបាត់បង់</span><b>${km(rep.lost)} ឡូត៍</b></div>
- ${S.day === GOAL ? '<p class="note"><b>នេះជាយប់ចុងក្រោយ!</b> ការពារយប់នេះឲ្យបាន ដើម្បីឈ្នះ។</p>' : ''}${won.map((k) => `<div class="new">${cv(k)}<div><b>ឈ្នះ${ANI[k].n}!</b><br>ពាន ${km(cups().length)}/${km(LAIR.length)} · អាវុធខ្លាំងជាងមុន ${km(cups().length * 5)}% និងបានរបស់ប្រើ ៥ មុខ</div></div>`).join('')}${boss ? `<div class="new">${cv(boss)}<div><b>យប់នេះ ${ANI[boss].n}នឹងមក!</b><br>${NT[boss]}</div></div>` : ''}${s ? `<div class="new">${cv(s[0])}<div><b>ពូជថ្មី៖ ${s[1].n}</b><br>ពូជ ${riel(s[1].c)} លក់បានប្រហែល ${riel(s[1].s)}</div></div>` : ''}${k ? `<div class="new">${cv(k)}<div><b>យប់នេះ ${ANI[k].n}នឹងមក</b><br>${named(NT[k])}</div></div>` : ''}</div>${foot(['play', 'ធ្វើចម្ការ'], ['shop', 'ទៅផ្សារ'])}`,
+ ${S.day === GOAL ? '<p class="note"><b>នេះជាយប់ចុងក្រោយ!</b> ការពារយប់នេះឲ្យបាន ដើម្បីឈ្នះ។</p>' : ''}${won.map((k) => `<div class="new">${cv(k)}<div><b>ឈ្នះ${ANI[k].n}!</b><br>ពាន ${km(cups().length)}/${km(LAIR.length)} · អាវុធខ្លាំងជាងមុន ${km(cups().length * 5)}% និងបានរបស់ប្រើ ៣ មុខ${rep.heart ? ' ព្រមទាំងជីវិតមកវិញ ១' : ''}</div></div>`).join('')}${boss ? `<div class="new">${cv(boss)}<div><b>យប់នេះ ${ANI[boss].n}នឹងមក!</b><br>${NT[boss]}</div></div>` : ''}${s ? `<div class="new">${cv(s[0])}<div><b>ពូជថ្មី៖ ${s[1].n}</b><br>ពូជ ${riel(s[1].c)} លក់បានប្រហែល ${riel(s[1].s)}</div></div>` : ''}${k ? `<div class="new">${cv(k)}<div><b>យប់នេះ ${ANI[k].n}នឹងមក</b><br>${named(NT[k])}</div></div>` : ''}</div>${foot(['play', 'ធ្វើចម្ការ'], ['shop', 'ទៅផ្សារ'])}`,
       's',
     );
   }
@@ -6335,7 +6346,7 @@ ${r.players.map((p) => `<div class="row"><span><i class="dot" style="background:
       const r = v[2] || {},
         ch = {};
       for (const a of AK) if (r.ch && r.ch[a]) ch[a] = num(r.ch[a], 0, 9999);
-      rep = { ch, b: num(r.b), lost: num(r.lost, 0, 9999), lostM: num(r.lostM), egg: num(r.egg) };
+      rep = { ch, b: num(r.b), lost: num(r.lost, 0, 9999), lostM: num(r.lostM), egg: num(r.egg), heart: r.heart ? 1 : 0 };
       report(num(v[0], 1, 9999), v[1] ? 1 : 0);
     }
   }
@@ -6539,6 +6550,7 @@ ${r.players.map((p) => `<div class="row"><span><i class="dot" style="background:
     int('dog', 0, 3);
     int('tower', 0, 2);
     int('tut', 0, 9);
+    int('ease', 0, 3);
     int('chased', 0, 1e9);
     o.land = s.land;
     o.ph = s.ph === 'night' ? 'night' : 'day';
