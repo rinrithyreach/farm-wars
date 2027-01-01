@@ -2182,16 +2182,18 @@
     if (n > 0) S.earned += n;
   };
 
-  // After a lost night fewer animals come and the boss is weaker, until the farm holds again.
+  // After a lost night fewer animals come and the boss is weaker, until a night is held in good health. On the last
+  // heart it stays that way.
   const mercy = () => 1 - 0.25 * S.ease;
-  // A farm that does well draws bolder animals: more of them, tougher, and they hit harder. 0 = as usual, 2 = at most.
+  // A farm that does well draws bolder animals: more of them, tougher, and they hit harder. 0 = as usual, 2.4 = at most.
   const bold = () => max(0, S.nerve) / 10;
-  // Every morning they get one step bolder, as far as the farm is rich for its day, but only after a night held in
-  // good health. A close night sets them back and a lost one gives six calm nights, so it never gets hopeless.
+  // Every morning they get bolder, as far as the farm is rich for its day, but only after a night held in good health:
+  // one step, or two from day 31 on if nobody was really hurt. Any other night sets them back, and a lost one gives six
+  // steps of calm, so it never gets hopeless.
   function dare(low) {
     const rich = (S.earned - S.past) / (44000 * (1 + 0.5 * mates.size) * S.day ** 1.2),
-      top = cl(floor(((rich - 1) / 0.6) * 10), 0, 20);
-    S.nerve = cl(S.nerve + (low >= 80 ? 1 : low < 60 ? -3 : 0), min(0, S.nerve), top);
+      top = cl(floor((rich - 1) * 50), 0, 24);
+    S.nerve = cl(S.nerve + (low >= 95 && S.day > 30 ? 2 : low >= 80 ? 1 : low < 60 ? -4 : -1), min(0, S.nerve), top);
   }
   function wave(n) {
     const L = [],
@@ -2306,7 +2308,7 @@
     rep.up = floor(bold() * 2) > floor(was * 2) ? 1 : 0; // told in the morning report
     // Fainting on the last night does not end the farm: that night comes once more.
     if (!faint || n < GOAL) S.day++;
-    S.ease = cl(S.ease + (faint ? 1 : -1), 0, 3);
+    S.ease = cl(S.ease + (faint ? 1 : rep.low < 80 ? 0 : -1), S.lives === 1 ? 2 : 0, 3);
     S.fhp.fill(FHP[wall()]); // the village mends the fence
     S.dug = 0;
     S.ph = 'day';
@@ -5216,7 +5218,7 @@ ${r.players.map((p) => `<div class="row"><span><i class="dot" style="background:
     o.skin = skin(s.skin);
     int('tut', 0, 9);
     int('ease', 0, 3);
-    o.nerve = floor(num(s.nerve ?? 0, -6, 20)); // farms from before this was added start at 0
+    o.nerve = floor(num(s.nerve ?? 0, -6, 24)); // farms from before this was added start at 0
     int('chased', 0, 1e9);
     o.land = s.land;
     o.ph = s.ph === 'night' ? 'night' : 'day';
