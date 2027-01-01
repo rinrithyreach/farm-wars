@@ -46,9 +46,8 @@
   // come with it.
   const LAND = [
     [4, 3, 1, 0, 0, 0],
-    [6, 4, 2, 1, 1, 60000],
-    [8, 6, 3, 2, 3, 1000000],
-    [10, 7, 3, 3, 3, 5000000],
+    [7, 5, 2, 2, 2, 60000],
+    [10, 7, 3, 3, 3, 3000000],
   ];
   // ដំណាំ៖ n ឈ្មោះ · c ថ្លៃពូជ · s តម្លៃលក់ · g វិនាទីលូតលាស់
   const CROP = {
@@ -88,7 +87,7 @@
     bat: { n: 'ប្រចៀវ', hp: 7, v: 118, eat: 0, full: 1, steal: 1, fly: 1, b: 350, r: 15, c: 3, br: 0 },
     snake: { n: 'ពស់', hp: 15, v: 86, eat: 4, full: 1, over: 1, hunt: 1, dmg: 9, b: 800, r: 17, c: 4, br: 0 },
     croc: { n: 'ក្រពើ', hp: 60, v: 40, eat: 20, full: 5, pond: 1, dmg: 22, b: 2600, r: 35, c: 11, br: 20 },
-    tiger: { n: 'ខ្លា', hp: 70, v: 92, eat: 6, full: 1, over: 1, hunt: 1, dmg: 24, b: 4500, r: 30, c: 14, br: 0 },
+    tiger: { n: 'ខ្លា', hp: 70, v: 92, eat: 6, full: 1, over: 1, hunt: 1, dmg: 12, b: 4500, r: 30, c: 14, br: 0 },
     // pack មកជាហ្វូង · quill បាញ់បន្លា · rush ស្ទុះបុក
     deer: { n: 'រមាំង', hp: 13, v: 122, eat: 9, full: 3, over: 1, b: 700, r: 22, c: 4, br: 0 },
     porc: { n: 'ប្រមា', hp: 24, v: 50, eat: 10, full: 3, dmg: 6, quill: 1, b: 1100, r: 20, c: 6, br: 6 },
@@ -127,7 +126,6 @@
     plots: Array.from({ length: 12 }, () => ({ c: '', g: 0, w: 0, h: 20 })),
     fhp: [],
     tro: 0, // ពាន៖ មួយប៊ីតសម្រាប់មេសត្វនីមួយៗក្នុង LAIR
-    chest: 0, // ១ = រើសហឹបកំណប់ថ្ងៃនេះហើយ
     skin: 0,
     tut: 0,
     ease: 0, // យប់ដែលសន្លប់ជាប់គ្នា៖ សត្វមកតិចជាងមុន រហូតការពារបានវិញ
@@ -1550,16 +1548,6 @@
       for (let j = 0; j < 5; j++) at(x + n * (0.5 + j * 0.12), -h * (0.55 + j * 0.11), () => pa('M0,0 Q12,-7 26,2 Q12,5 0,0Z', j % 2 ? '#3f8d40' : '#62ab4c'), 1, 1, j * 2.4 + i);
     }
   }
-  // ហឹបកំណប់
-  function treasure() {
-    el(0, 2, 15, 5, '#12300f55');
-    rr(-19, -18, 38, 20, 3, '#8f5a2d');
-    pa('M-19,-17 Q-19,-33 0,-33 Q19,-33 19,-17Z', '#a86b38');
-    rr(-19, -19, 38, 4, 1, '#5a3a22');
-    for (const x of [-14, 10]) rr(x, -31, 4, 33, 1, '#ffc93c');
-    rr(-5, -22, 10, 11, 2, '#ffd65c');
-    el(0, -17, 1.8, 2.4, '#5a3a22');
-  }
   function angkor(c) {
     pa(
       'M-150,0 L-150,-10 L-120,-10 L-120,-20 L-74,-20 L-74,-30 Q-72,-52 -62,-62 Q-52,-52 -50,-30 L-34,-30 L-34,-38 Q-32,-60 -25,-68 Q-18,-60 -16,-42 Q-14,-78 0,-94 Q14,-78 16,-42 Q18,-60 25,-68 Q32,-60 34,-38 L34,-30 L50,-30 Q52,-52 62,-62 Q72,-52 74,-30 L74,-20 L120,-20 L120,-10 L150,-10 L150,0Z',
@@ -1686,12 +1674,14 @@
   })();
   // ដីជុំវិញឡូត៍ ធំតាមទំហំដី
   const yard = () => {
-    const [c, r] = grid();
-    return [max(300, ((c * TL) / 2 + 30) * 1.15), max(226, ((r * TL) / 2 + 30) * 1.15)];
+    const [c, r] = grid(),
+      w = (c * TL) / 2 + 30,
+      h = (r * TL) / 2 + 30;
+    return [max(300, w * 1.15), max(226, h * 1.15), w, h]; // w, h = ដីក្នុងរបង
   };
   function paint(q) {
     const c = document.createElement('canvas'),
-      [YW, YH] = yard();
+      [YW, YH, FW, FH] = yard();
     c.width = (WW - WL) * q;
     c.height = WH * q;
     X = c.getContext('2d');
@@ -1819,6 +1809,7 @@
     el(1525, 350, 200, 34, '#e2d5b0');
     el(FX, FY, YW, YH, '#c89c5e');
     el(FX, FY - 3, YW - 8, YH - 8, '#d6ad6c');
+    rr(FX - FW, FY - FH, FW * 2, FH * 2, 4, '#d6ad6c');
     for (let i = 0; i < 90; i++) {
       const a = r() * 7,
         d = 0.35 + r() * 0.6;
@@ -1885,6 +1876,7 @@
         y = HZ + 30 + r() * (WH - HZ - 30);
       if (
         hypot((x - FX) / YW, (y - FY) / YH) < 1.02 ||
+        (abs(x - FX) < FW + 6 && abs(y - FY) < FH + 6) ||
         POOL.some(([a, b, w, h]) => hypot((x - a) / (w + 16), (y - b) / (h + 14)) < 1) ||
         PADDY.some(([a, b, w, h]) => x > a - 6 && x < a + w + 18 && y > b - 2 && y < b + h + 6) ||
         hypot((x + 330) / 226, (y - 1422) / 104) < 1 ||
@@ -2251,7 +2243,6 @@
     if (!faint || n < GOAL) S.day++;
     S.ease = cl(S.ease + (faint ? 1 : rep.low < 80 ? 0 : -1), S.lives === 1 ? 2 : 0, 3);
     S.fhp.fill(FHP[wall()]); // the village mends the fence
-    S.chest = 0;
     S.ph = 'day';
     S.t = 0;
     birdT = 10;
@@ -2321,31 +2312,6 @@
     sfx('hurt');
     if (!calm && h === P) shake = 7;
     return h.hp <= 0 && fell(h);
-  }
-
-  /* ---------- ហឹបកំណប់ ---------- */
-  // មួយហឹបរាល់ថ្ងៃ កន្លែងប្ដូរវេនគ្នា ពីជិតទៅឆ្ងាយ ហើយគ្មានដើមឈើបាំង
-  const CHESTS = [
-    [PIER[2] - 6, PIER[1]],
-    [330, 1690],
-    [1100, 1690],
-    [-580, 470],
-    [1860, 440],
-    [-580, 910],
-    [1810, 1000],
-    [-580, 1540],
-    [1770, 1690],
-  ];
-  const hoard = () => CHESTS[(S.day - 1) % CHESTS.length];
-  function gather(h) {
-    const [x, y] = hoard(),
-      b = 1000 * (1 + S.day);
-    if (S.chest || h.down > 0 || hypot(h.x - x, h.y - y) > 34) return;
-    S.chest = 1;
-    earn(b);
-    say(x, y - 40, 'ហឹបកំណប់ +' + riel(b), '#ffe27a');
-    burst(x, y - 10, ['#ffe27a', '#fff', '#7cc653'], 10);
-    sfx('trophy');
   }
 
   /* ---------- មេសត្វ ---------- */
@@ -2822,7 +2788,6 @@
     for (const h of team()) {
       const u = h.down > 0 ? -1 : under(h.x, h.y);
       if (u >= 0 && S.plots[u].c && S.plots[u].g >= 1) reap(u);
-      gather(h);
     }
     S.plots.forEach((p, i) => {
       if (!p.c) return;
@@ -3332,15 +3297,6 @@
           put(p.k, p.x, p.y);
           X.globalAlpha = 1;
         });
-    const [hx, hy] = hoard();
-    if (!S.chest && vis(hx, hy))
-      add(hy, () =>
-        at(hx, hy, () => {
-          treasure();
-          const q = (t * 0.8) % 1;
-          at(12, -26 - q * 8, () => pa('M0,-7 L1.8,-1.8 L7,0 L1.8,1.8 L0,7 L-1.8,1.8 L-7,0 L-1.8,-1.8Z', '#fff6c9'), sin(q * PI));
-        }),
-      );
     S.plots.forEach((p, i) => {
       if (!p.c) return;
       const [x, y] = pxy(i);
@@ -3664,8 +3620,6 @@
       el(x, y, r * k + 5 * k, r * k + 5 * k, e);
       el(x, y, r * k, r * k, c);
     };
-    const [x, y] = hoard();
-    if (!S.chest) wide ? at(x, y + 24, treasure, 2.3) : dot(x, y, 15, '#ffe27a');
     for (const a of beasts) if (!a.out) dot(cl(a.x, WL + 30, WW - 30), min(a.y, WH - 30), ANI[a.k].boss ? 40 : 17, ANI[a.k].boss ? '#ffc93c' : '#ff3b30', ANI[a.k].boss ? '#7d101d' : '#fff');
     for (const h of mates.values()) dot(h.x, h.y, 24, KR[max(0, h.id - 1) % 4][1], '#fff');
     dot(P.x, P.y, 26, '#fff', '#c22a3a');
@@ -3819,7 +3773,6 @@
     },
     plant: () => tone(300, 0.08, 'triangle', 0.12, 200),
     water: () => noise(0.18, 0.09, 3000),
-    no: () => tone(160, 0.16, 'square', 0.05, 110),
     buy: () => [520, 660, 880].forEach((f, i) => tone(f, 0.12, 'triangle', 0.11, 0, i * 0.07)),
     sell: () => [880, 1100, 1320, 1760].forEach((f, i) => tone(f, 0.1, 'triangle', 0.09, 0, i * 0.05)),
     bow: () => {
@@ -3834,7 +3787,6 @@
       noise(0.7, 0.42, 650);
       tone(75, 0.5, 'square', 0.12, 28);
     },
-    drink: () => [420, 520, 640, 780].forEach((f, i) => tone(f, 0.09, 'sine', 0.13, 0, i * 0.08)),
     stomp: () => {
       noise(0.16, 0.22, 420);
       tone(90, 0.16, 'square', 0.07, 40);
@@ -3968,21 +3920,6 @@
     if (Net.user && !visiting && Net.state === 'auth') return 'គណនីបានចាកចេញ សូមទៅទំព័រដើម ហើយចូលគណនីម្ដងទៀត';
     return '';
   };
-  // ប្រាប់អំពីផែនទីធំ រហូតដល់រើសបានហឹបដំបូង
-  let toured = 0;
-  try {
-    toured = +localStorage.getItem('psok-map') || 0;
-  } catch (e) {}
-  const guide = () => {
-    if (toured || S.tut < 5) return '';
-    if (S.chest) {
-      toured = 1;
-      try {
-        localStorage.setItem('psok-map', 1);
-      } catch (e) {}
-    }
-    return S.ph === 'day' && S.t < 20 ? 'ដើរមើលផែនទីធំ! ចំណុចលឿងលើផែនទី គឺជាហឹបកំណប់' : '';
-  };
   let lastA = '';
   function hud() {
     set('mv', riel(S.money));
@@ -4010,7 +3947,7 @@
     $('bag').hidden = !n;
     set('bag', km(n));
     const h =
-      notice() || (S.tut < TUT.length && !(S.tut === 5 && (S.ph === 'day' || S.day > 1)) ? TUT[S.tut] : '') || guide();
+      notice() || (S.tut < TUT.length && !(S.tut === 5 && (S.ph === 'day' || S.day > 1)) ? TUT[S.tut] : '');
     $('hint').hidden = !h;
     set('hint', h);
     const a = ctx(),
@@ -4053,7 +3990,7 @@
   const total = () => S.inv.rice * price();
   // What a size of the land has
   const about = ([c, r, f, w, d]) =>
-    `${km(c * r)} ឡូត៍ មាន${FN[f]} ឆ្កែយាម ${km(d)} ក្បាល ហើយស្រោចទឹកខ្លួនឯង${['', 'មួយភាគបីនៃដី', 'ពីរភាគបីនៃដី', 'លើដីទាំងអស់'][w]}${S.land ? '' : '។ បានបាហ្សូកាជំនួសស្នា៖ គ្រាប់ផ្ទុះ ត្រូវសត្វទាំងហ្វូងក្នុងពេលតែមួយ'}`;
+    `${km(c * r)} ឡូត៍ មាន${FN[f]} ឆ្កែយាម ${km(d)} ក្បាល ហើយស្រោចទឹកខ្លួនឯង${w < 3 ? 'ពីរភាគបីនៃដី' : 'លើដីទាំងអស់'}${S.land ? '' : '។ បានបាហ្សូកាជំនួសស្នា៖ គ្រាប់ផ្ទុះ ត្រូវសត្វទាំងហ្វូងក្នុងពេលតែមួយ'}`;
   const inShop = () => mode === 'menu' && box.querySelector('[data-l]');
   function shop() {
     const q = S.price.rice,
@@ -4892,8 +4829,9 @@ ${r.players.map((p) => `<div class="row"><span><i class="dot" style="background:
       localStorage.setItem('psok', JSON.stringify(snap));
     } catch (e) {}
   }
-  // A farm is known by its number of plots. 20 and 35 are not sold any more: those farms get the next bigger land.
-  const columns = (n) => ({ 20: 5, 35: 7 })[n] || (LAND.find(([c, r]) => c * r === n) || [0])[0];
+  // A farm is known by its number of plots. 20, 24 and 48 are not sold any more: those farms get the next
+  // bigger land.
+  const columns = (n) => ({ 20: 5, 24: 6, 48: 8 })[n] || (LAND.find(([c, r]) => c * r === n) || [0])[0];
   const good = (s) =>
     s &&
     s.v === 1 &&
@@ -4971,7 +4909,6 @@ ${r.players.map((p) => `<div class="row"><span><i class="dot" style="background:
     int('day', 1, GOAL + 1);
     int('lives', 0, 5);
     int('tro', 0, 2 ** LAIR.length - 1);
-    int('chest', 0, 1);
     o.skin = skin(s.skin);
     int('tut', 0, 9);
     int('ease', 0, 3);
