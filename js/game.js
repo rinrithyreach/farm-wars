@@ -42,8 +42,7 @@
     LONG = 40, // វិនាទីបន្ថែម ពេលមេសត្វនៅក្នុងចម្ការ
     GOAL = 90;
   // DAY, NIGHT = រយៈពេលជាវិនាទី · GOAL = យប់ចុងក្រោយ ការពារបានគឺឈ្នះ · LAND = ទំហំដី [ជួរឈរ, ជួរដេក, កម្រិតរបង, ប៉ុន្មានភាគបីនៃដីដែលស្រោចទឹកខ្លួនឯង, ចំនួនឆ្កែយាម, តម្លៃ]
-  // The land is all there is to buy: the fence, the water, the dogs and (from the first upgrade on) the bazooka
-  // come with it.
+  // The land is all there is to buy: the fence, the water and the dogs come with it.
   const LAND = [
     [4, 3, 1, 0, 0, 0],
     [7, 5, 2, 2, 2, 60000],
@@ -53,25 +52,9 @@
   const CROP = {
     rice: { n: 'ស្រូវ', c: 200, s: 900, g: 30 },
   };
-  // អាវុធ៖ d កម្លាំង · cd វិនាទីរង់ចាំ · r ចម្ងាយ · v ល្បឿនគ្រាប់ · pierce ទម្លុះបានប៉ុន្មានក្បាល
-  // Everyone starts with the bow. The bazooka takes its place with the first bigger land.
-  const WEP = {
-    bow: {
-      d: 14,
-      cd: 0.75,
-      r: 430,
-      v: 580,
-      pierce: 3,
-    },
-    // boom = កម្លាំងផ្ទុះ ត្រូវសត្វទាំងអស់ក្នុងរង្វង់ BOOM
-    rocket: {
-      d: 75,
-      cd: 1.2,
-      r: 480,
-      v: 480,
-      boom: 155,
-    },
-  };
+  // បាហ្សូកា៖ d កម្លាំង · cd វិនាទីរង់ចាំ · r ចម្ងាយ · v ល្បឿនគ្រាប់ · boom កម្លាំងផ្ទុះ ត្រូវសត្វទាំងអស់ក្នុងរង្វង់ BOOM
+  // Everyone has it from the start, and nothing makes it stronger.
+  const GUN = { d: 90, cd: 1.2, r: 480, v: 480, boom: 186 };
   const BOOM = 110;
   // សត្វ៖ hp ឈាម · v ល្បឿន · eat ល្បឿនស៊ី · full ស៊ីប៉ុន្មានឡូត៍ទើបឆ្អែត · dmg កម្លាំងបុក · b រង្វាន់ · br កម្លាំងបំបែករបង · c ទម្ងន់ក្នុងមួយរលក
   const ANI = {
@@ -79,20 +62,15 @@
     rat: { n: 'កណ្ដុរ', hp: 2.5, v: 78, eat: 6, full: 1, b: 100, r: 14, c: 1, br: 2 },
     monkey: { n: 'ស្វា', hp: 5, v: 98, eat: 0, full: 1, steal: 1, b: 250, r: 17, c: 2, br: 2.5 },
     boar: { n: 'ជ្រូកព្រៃ', hp: 14, v: 62, eat: 11, full: 3, dmg: 12, b: 600, r: 24, c: 4, br: 8 },
-    buff: { n: 'ក្របីព្រៃ', hp: 36, v: 50, eat: 16, full: 4, dmg: 18, b: 1500, r: 32, c: 8, br: 14 },
     eleph: { n: 'ដំរី', hp: 125, v: 36, eat: 36, full: 8, dmg: 26, b: 7000, r: 46, c: 20, br: 32 },
-    // New ones go last: rooms and saved nights name an animal by its place in this list.
     // steal លួចផលទុំ · over ឆ្លងរបងបាន · hunt ដេញមនុស្សមិនមែនដំណាំ · pond ឡើងពីស្រះ
-    rabbit: { n: 'ទន្សាយ', hp: 4, v: 128, eat: 9, full: 2, b: 180, r: 14, c: 2, br: 1.5 },
     bat: { n: 'ប្រចៀវ', hp: 7, v: 118, eat: 0, full: 1, steal: 1, fly: 1, b: 350, r: 15, c: 3, br: 0 },
     snake: { n: 'ពស់', hp: 15, v: 86, eat: 4, full: 1, over: 1, hunt: 1, dmg: 9, b: 800, r: 17, c: 4, br: 0 },
     croc: { n: 'ក្រពើ', hp: 60, v: 40, eat: 20, full: 5, pond: 1, dmg: 22, b: 2600, r: 35, c: 11, br: 20 },
     tiger: { n: 'ខ្លា', hp: 70, v: 92, eat: 6, full: 1, over: 1, hunt: 1, dmg: 12, b: 4500, r: 30, c: 14, br: 0 },
-    // pack មកជាហ្វូង · quill បាញ់បន្លា · rush ស្ទុះបុក
+    // pack មកជាហ្វូង · rush ស្ទុះបុក
     deer: { n: 'រមាំង', hp: 13, v: 122, eat: 9, full: 3, over: 1, b: 700, r: 22, c: 4, br: 0 },
-    porc: { n: 'ប្រមា', hp: 24, v: 50, eat: 10, full: 3, dmg: 6, quill: 1, b: 1100, r: 20, c: 6, br: 6 },
     wolf: { n: 'ចចក', hp: 15, v: 104, eat: 4, full: 1, pack: 3, over: 1, hunt: 1, dmg: 7, b: 700, r: 19, c: 12, br: 0 },
-    locust: { n: 'កណ្ដូប', hp: 1.6, v: 104, eat: 3, full: 1, pack: 7, fly: 1, b: 50, r: 9, c: 4, br: 0 },
     bear: { n: 'ខ្លាឃ្មុំ', hp: 95, v: 56, eat: 15, full: 4, dmg: 21, b: 3800, r: 36, c: 13, br: 26 },
     rhino: { n: 'រមាស', hp: 140, v: 44, eat: 22, full: 5, dmg: 28, rush: 1, b: 6500, r: 44, c: 19, br: 60 },
     // មេសត្វ (boss)៖ ឈាម និងរង្វាន់គិតតាមយប់ (bossHp, prize) · far ចម្ងាយដែលវាចូលចិត្តឈរ · tall កម្ពស់រូប
@@ -101,13 +79,13 @@
     yeak: { n: 'យក្សព្រៃ', boss: 1, hp: 1, v: 50, eat: 0, full: 9, over: 1, dmg: 16, b: 0, r: 54, c: 99, br: 0, far: 95, tall: 176 },
     naga: { n: 'នាគភ្លើង', boss: 1, hp: 1, v: 36, eat: 0, full: 9, over: 1, pond: 1, dmg: 14, b: 0, r: 58, c: 99, br: 0, far: 240, tall: 158 },
   };
-  // មេសត្វមករាល់ ៥ យប់ វេនគ្នា។ New ones go last: the trophies of a farm name them by their place here.
+  // មេសត្វមករាល់ ៥ យប់ វេនគ្នា
   const LAIR = ['kboar', 'kmonk', 'yeak', 'naga'];
   const lair = (n) => (n > 0 && n % 5 === 0 && LAIR[(n / 5 - 1) % LAIR.length]) || '';
   const bossHp = (n) => max(30, 0.5 * n * n + 3 * n),
     prize = (n) => 3000 * max(5, n);
   // FROM = សត្វចាប់ផ្ដើមមកពីយប់ទីប៉ុន្មាន · FHP = ឈាមរបងតាមកម្រិត
-  const FROM = { bird: 1, rat: 1, monkey: 2, boar: 4, rabbit: 6, deer: 8, buff: 12, bat: 14, snake: 17, croc: 21, porc: 24, tiger: 28, locust: 32, wolf: 36, bear: 42, rhino: 48 };
+  const FROM = { bird: 1, rat: 1, monkey: 2, boar: 4, deer: 8, bat: 14, snake: 17, croc: 21, tiger: 28, wolf: 36, bear: 42, rhino: 48 };
   const HERD = 15; // ដំរីមួយក្បាលថែម រាល់ប៉ុណ្ណេះយប់
   const FHP = [0, 20, 70, 220];
   const FN = ['', 'របងឬស្សី', 'របងឈើ', 'កំពែងថ្មបាយក្រៀម'];
@@ -125,7 +103,6 @@
     land: 0,
     plots: Array.from({ length: 12 }, () => ({ c: '', g: 0, w: 0, h: 20 })),
     fhp: [],
-    tro: 0, // ពាន៖ មួយប៊ីតសម្រាប់មេសត្វនីមួយៗក្នុង LAIR
     skin: 0,
     tut: 0,
     ease: 0, // យប់ដែលសន្លប់ជាប់គ្នា៖ សត្វមកតិចជាងមុន រហូតការពារបានវិញ
@@ -187,46 +164,16 @@
   };
   const shade = (rx, ry = rx * 0.32) => el(0, 0, rx, ry, '#12300f44');
 
-  function weapon(k) {
-    if (k === 'bow') {
-      ln(
-        [
-          [-8, 1],
-          [28, 0],
-        ],
-        5,
-        '#7a4a24',
-      );
-      pa('M22,-19 Q33,0 22,19', 0, '#4d2b12', 4);
-      ln(
-        [
-          [22, -19],
-          [8, 0],
-          [22, 19],
-        ],
-        1.3,
-        '#f3ead2',
-      );
-      ln(
-        [
-          [8, -1],
-          [34, -1],
-        ],
-        2,
-        '#e8d6a8',
-      );
-      pa('M34,-4 L40,-1 L34,2Z', '#9aa4ab');
-    } else if (k === 'rocket') {
-      pa('M38,-10 L51,-3.5 L38,3Z', '#c22a3a');
-      rr(-18, -10, 56, 13, 5, '#55663f');
-      rr(-18, -10, 56, 4.4, 2.2, '#8a9c6a');
-      rr(-22, -12, 7, 17, 2, '#333f26');
-      rr(33, -12, 5, 17, 2, '#333f26');
-      rr(8, -10, 4, 13, 0, '#ffc93c');
-      rr(3, -16, 9, 6, 1.4, '#2a2e34');
-      pa('M-1,3 L6,3 L4,12 L-3,12Z', '#2a2e34');
-      pa('M15,3 L20,3 L19,10 L14,10Z', '#2a2e34');
-    }
+  function bazooka() {
+    pa('M38,-10 L51,-3.5 L38,3Z', '#c22a3a');
+    rr(-18, -10, 56, 13, 5, '#55663f');
+    rr(-18, -10, 56, 4.4, 2.2, '#8a9c6a');
+    rr(-22, -12, 7, 17, 2, '#333f26');
+    rr(33, -12, 5, 17, 2, '#333f26');
+    rr(8, -10, 4, 13, 0, '#ffc93c');
+    rr(3, -16, 9, 6, 1.4, '#2a2e34');
+    pa('M-1,3 L6,3 L4,12 L-3,12Z', '#2a2e34');
+    pa('M15,3 L20,3 L19,10 L14,10Z', '#2a2e34');
   }
   // ពណ៌ក្រមារបស់អ្នកលេងម្នាក់ៗ
   const KR = [
@@ -261,7 +208,7 @@
     if (band) rr(3.4, -3.7, 3.2, 7.4, 1, band);
     X.translate(13, 0);
     X.rotate(wr);
-    if (wp) weapon(wp);
+    if (wp) bazooka();
     el(0, 0, 4, 4, hand);
     X.restore();
   }
@@ -699,27 +646,6 @@
       );
       el(36, -14, 3.2, 4.6, '#c99485');
       pa('M28,-12 Q34,-14 33,-22 Q27,-18 26,-12Z', '#fff6e2');
-    } else if (k === 'buff') {
-      pa('M-36,-40 Q-44,-30 -41,-16', 0, '#33373f', 3);
-      legs([-24, -13, 12, 22], 20, 9, '#33373f', t * 0.8, mv);
-      pa('M-38,-34 Q-38,-54 -10,-55 Q16,-60 28,-46 L30,-26 Q16,-14 -8,-17 Q-36,-14 -38,-34Z', '#575d69');
-      pa('M-38,-34 Q-36,-14 -8,-17 Q16,-14 30,-26 L30,-32 Q12,-24 -8,-26 Q-30,-24 -38,-34Z', '#3f444e');
-      pa('M27,-50 Q6,-56 14,-72 Q18,-62 34,-56Z', '#d6cfbf');
-      pa('M38,-54 Q58,-58 50,-74 Q62,-58 42,-48Z', '#efe8d6');
-      pa('M22,-46 Q30,-58 42,-51 Q50,-42 52,-33 Q46,-26 38,-30 Q26,-34 22,-46Z', '#575d69');
-      el(47, -32, 7, 5.6, '#9ba1ac');
-      el(50, -33, 1.4, 1.7, '#33373f');
-      el(37, -44, 2.4, 2.6, '#fff');
-      el(37.8, -43.8, 1.6, 1.9, '#160b06');
-      ln(
-        [
-          [32, -49],
-          [41, -46],
-        ],
-        2.2,
-        '#33373f',
-      );
-      pa('M24,-46 L12,-44 L22,-39Z', '#3f444e');
     } else if (k === 'eleph') {
       pa('M-52,-66 Q-62,-54 -58,-38', 0, '#747b88', 4);
       legs([-34, -20, 12, 26], 32, 16, '#747b88', t * 0.6, mv, 5);
@@ -747,20 +673,6 @@
         2.2,
         '#6b7280',
       );
-    } else if (k === 'rabbit') {
-      at(0, mv ? -abs(sin(t * 9)) * 8 : 0, () => {
-        el(-13, -10, 4.4, 4.2, '#fffaf0');
-        el(-7, -4, 7.4, 4, '#a9917a');
-        el(7, -2.6, 4.6, 2.6, '#a9917a');
-        el(-2, -10, 12, 8.4, '#c9b096');
-        el(-1, -6, 8.6, 3.6, '#f3e8d8');
-        pa('M11,-19 Q9,-36 14,-36 Q18,-32 15,-18Z', '#a9917a');
-        pa('M6,-19 Q1,-36 6,-37 Q12,-34 12,-20Z', '#c9b096');
-        pa('M7.6,-21 Q4.6,-33 6.8,-34 Q10,-31 10.4,-21Z', '#e8a9a3');
-        el(11, -16, 7.2, 6.6, '#c9b096');
-        el(13.6, -17.4, 1.7, 2, '#160b06');
-        el(18, -14.6, 1.6, 1.3, '#e58a8a');
-      });
     } else if (k === 'bat') {
       const f = mv ? sin(t * 17) : 0.2,
         y = round(-f * 15),
@@ -881,31 +793,6 @@
       el(35, -54.6, 4.6, 3.4, '#ecd2a6');
       el(38.8, -55.4, 1.6, 1.5, '#160b06');
       el(29.6, -58.6, 1.7, 2.1, '#160b06');
-    } else if (k === 'porc') {
-      for (let i = 0; i < 15; i++) {
-        const a = -2.95 + i * 0.165,
-          l = 26 + (i % 3) * 5 + sin(t * 6 + i) * 1.4,
-          x = -4 + cos(a) * 9,
-          y = -13 + sin(a) * 6;
-        ln(
-          [
-            [x, y],
-            [-4 + cos(a) * l, -13 + sin(a) * l],
-          ],
-          2.3,
-          i % 2 ? '#f6ead2' : '#d9c5a0',
-        );
-        el(-4 + cos(a) * l, -13 + sin(a) * l, 1.5, 1.5, '#2a1a12');
-      }
-      legs([-10, -4, 7, 12], 7, 4.6, '#3a2c26', t * 1.5, mv, 3);
-      el(-1, -12.6, 17, 9.6, '#5a463b');
-      el(1, -8.6, 13.4, 5.4, '#473429');
-      el(17, -11, 8.6, 7, '#6d564a');
-      el(24.4, -9, 3.8, 3, '#8a7064');
-      el(27.6, -9.6, 1.5, 1.4, '#160b06');
-      el(12.6, -17, 3, 3, '#473429');
-      el(19, -12.6, 1.7, 1.9, '#fff');
-      el(19.4, -12.4, 1.1, 1.4, '#160b06');
     } else if (k === 'wolf') {
       const w = sin(t * 7) * 3;
       pa(`M-16,-23 Q-33,${-24 + round(w)} -37,-7 Q-26,-9 -15,-15Z`, '#6a6460');
@@ -922,15 +809,6 @@
       pa('M22,-35 L30,-32.4', 0, '#3b3632', 1.8);
       el(26, -31, 2.4, 1.9, '#ffe27a');
       el(26.8, -30.8, 1, 1.5, '#160b06');
-    } else if (k === 'locust') {
-      const f = round(sin(t * 46) * 5);
-      pa(`M1,-9 Q-9,${-20 - f} -19,${-15 - f} Q-11,-8 0,-7Z`, '#eef8cfc0');
-      pa('M-3,-6 L-10,-14 L-15,-3', 0, '#5a8a2a', 1.9);
-      el(-1, -7, 10, 3.5, '#7cae3a');
-      el(-3, -8, 7, 1.8, '#a9d45a');
-      el(9, -8.4, 3.7, 3.5, '#93c94a');
-      el(10.6, -9.2, 1.4, 1.6, '#160b06');
-      pa('M10,-11 Q13,-18 18,-17', 0, '#5a8a2a', 1.2);
     } else if (k === 'bear') {
       legs([-25, -13, 14, 25], 19, 14, '#221c1e', t * 0.8, mv, 5);
       pa('M-40,-30 Q-42,-62 -8,-62 Q18,-65 34,-49 L33,-23 Q12,-11 -12,-14 Q-38,-14 -40,-30Z', '#3b3234');
@@ -1168,15 +1046,7 @@
     ])
       el(x, y, 1.5, 1.7, '#2a1408');
   };
-  // ពានមាសរបស់មេសត្វ
-  function trophy(k) {
-    shade(20, 6);
-    rr(-16, -10, 32, 11, 2.4, '#8a5a30');
-    rr(-13, -18, 26, 9, 2, '#d99612');
-    rr(-13, -18, 26, 3, 1.4, '#ffe27a');
-    at(k === 'kboar' ? -2 : 0, -18, () => animal(k, 0.4, 0), 40 / AW[k]);
-  }
-  const AW = { rat: 44, bird: 36, monkey: 52, boar: 66, buff: 98, eleph: 140, dog: 48, rabbit: 46, bat: 62, snake: 76, croc: 134, tiger: 88, deer: 96, porc: 76, wolf: 80, locust: 40, bear: 108, rhino: 146, kboar: 172, kmonk: 184, yeak: 204, naga: 190 };
+  const AW = { rat: 44, bird: 36, monkey: 52, boar: 66, eleph: 140, dog: 48, bat: 62, snake: 76, croc: 134, tiger: 88, deer: 96, wolf: 80, bear: 108, rhino: 146, kboar: 172, kmonk: 184, yeak: 204, naga: 190 };
   function fruit() {
     [-9, -3, 3, 9].forEach((x, i) => {
       pa(`M${x},16 Q${x},-2 ${x + (i - 1.5) * 7},-14`, 0, '#c99a2e', 2.4);
@@ -1976,8 +1846,6 @@
   const P = hero(), // អ្នកលេងនៅលើម៉ាស៊ីននេះ
     mates = new Map(), // អ្នកលេងផ្សេងទៀតក្នុងបន្ទប់
     team = () => [P, ...mates.values()];
-  // The weapon everybody on this farm holds
-  const held = () => (S.land ? 'rocket' : 'bow');
   const skin = (v) => floor(num(v, 0, SK.length - 1));
   // ឈ្មោះតួអង្គដែលកំពុងលេង សម្រាប់ដាក់ក្នុងអត្ថបទ
   const nick = () => SK[P.sk].n,
@@ -2001,7 +1869,7 @@
     texts = [],
     rings = [],
     omens = [], // តំបន់ក្រហមដែលមេសត្វហៀបនឹងវាយ
-    darts = [], // បន្លាប្រមា និងដុំភ្លើងនាគ
+    darts = [], // ដុំភ្លើងនាគ
     dogs = [],
     queue = [],
     rep = null,
@@ -2132,7 +2000,7 @@
     const L = [],
       av = Object.keys(FROM).filter((k) => FROM[k] <= n);
     // អ្នកលេងកាន់តែច្រើន សត្វកាន់តែច្រើន
-    let b = (3 + n * 2.2 + n * n * 0.008) * (1 + 0.5 * mates.size) * mercy() * (1 + 0.3 * bold());
+    let b = (2.6 + n * 1.87 + n * n * 0.0068) * (1 + 0.5 * mates.size) * mercy() * (1 + 0.3 * bold());
     av.forEach((k) => {
       if (FROM[k] === n) {
         L.push(k);
@@ -2368,19 +2236,18 @@
       s.y += s.vy * dt;
       s.l -= dt;
       for (const h of team()) {
-        if (h.down > 0 || h.off || s.l <= 0 || hypot(h.x - s.x, h.y - 24 - s.y) > 17 + s.r) continue;
+        if (h.down > 0 || h.off || s.l <= 0 || hypot(h.x - s.x, h.y - 24 - s.y) > 26) continue;
         s.l = 0;
-        burst(s.x, s.y, s.k === 'fire' ? ['#ffe27a', '#ff9a3c'] : '#f6ead2', 5, 80);
-        if (!visiting && h.hurt <= 0 && maul(h, s.d, atan2(s.vy, s.vx), 14)) return true;
+        burst(s.x, s.y, ['#ffe27a', '#ff9a3c'], 5, 80);
+        if (!visiting && h.hurt <= 0 && maul(h, 10, atan2(s.vy, s.vx), 14)) return true;
       }
     }
     darts = darts.filter((s) => s.l > 0);
     return false;
   }
-  function spit(k, x, y, q) {
-    const v = k === 'fire' ? 250 : 270;
-    darts.push({ k, x, y, vx: cos(q) * v, vy: sin(q) * v, l: k === 'fire' ? 2.7 : 1.3, d: k === 'fire' ? 10 : 6, r: k === 'fire' ? 9 : 3 });
-    emit('f', k, round(x), round(y), round(q * 100) / 100);
+  function spit(x, y, q) {
+    darts.push({ x, y, vx: cos(q) * 250, vy: sin(q) * 250, l: 2.7 });
+    emit('f', round(x), round(y), round(q * 100) / 100);
   }
   // មេសត្វមួយវេន៖ ដើរ → ព្រមាន (wind) → វាយ (go) → សម្រាក។ ត្រឡប់ true បើយប់ចប់
   function reign(a, dt) {
@@ -2508,7 +2375,7 @@
           x = a.x,
           y = a.y - 96,
           p = atan2(h.y - 24 - y, h.x - x);
-        for (let i = 0; i < m; i++) spit('fire', x, y, p + (i - (m - 1) / 2) * 0.2);
+        for (let i = 0; i < m; i++) spit(x, y, p + (i - (m - 1) / 2) * 0.2);
         sfx('fireball');
         return false;
       };
@@ -2587,24 +2454,22 @@
       a.got = '';
     }
   }
-  // មេសត្វចាញ់៖ ពាន និងរបស់រង្វាន់
+  // មេសត្វចាញ់៖ ជីវិត +១
   function triumph(a) {
     a.z = a.dash = a.wind = 0;
     a.leap = null;
-    S.tro |= 1 << LAIR.indexOf(a.k);
     // Every boss gives a heart, up to one more than at the start, so one bad night is not the end.
     if (S.lives < 4) {
       S.lives++;
       if (rep) rep.heart = 1;
-      say(a.x, a.y - 164, 'ជីវិត +១', '#ff9aa8');
+      say(a.x, a.y - 130, 'ជីវិត +១', '#ff9aa8');
     }
     unwarn();
     darts = [];
     banner(`ឈ្នះ${ANI[a.k].n}ហើយ!`);
     for (let i = 0; i < 4; i++) burst(a.x + (i - 1.5) * 34, a.y - 50, ['#ffe27a', '#ffc93c', '#fff'], 14, 200);
     flash(a.x, a.y - 40, 120);
-    say(a.x, a.y - 130, 'ពានមាស!', '#ffe27a');
-    sfx('trophy');
+    sfx('win');
   }
   function hit(a, d, an, foe) {
     if (a.out) return;
@@ -2637,8 +2502,7 @@
   };
   // តម្រង់ទៅសត្វជិតបំផុត បើគ្មានប្រើមុំ a
   const aimAt = (P, a) => {
-    const w = WEP[held()],
-      n = nearest(P.x, P.y, w.r);
+    const n = nearest(P.x, P.y, GUN.r);
     return n ? atan2(n.y - ANI[n.k].r * 0.5 - n.z * 0.8 - (P.y - 22), n.x - P.x) : a;
   };
   function attack(P) {
@@ -2651,33 +2515,23 @@
     if (visiting) Net.send({ k: 'a', a, x: round(P.x), y: round(P.y) });
   }
   // The visible part of an attack. Guests replay it from a single event.
-  // ពាននីមួយៗ៖ អាវុធខ្លាំងជាងមុន ៥%
-  const cups = () => LAIR.filter((k, i) => (S.tro >> i) & 1);
-  const keen = () => 1 + cups().length * 0.05;
   function swing(P, a) {
-    const k = held(),
-      w = WEP[k],
-      ev = EV;
+    const ev = EV;
     emit('a', P.id, round(P.x), round(P.y), a);
     EV = null;
-    P.cd = w.cd;
+    P.cd = GUN.cd;
     P.sw = 1;
     P.aim = a;
     P.d = cos(a) >= 0 ? 1 : -1;
     shots.push({
       x: P.x + cos(a) * 30,
       y: P.y - 24 + sin(a) * 26,
-      vx: cos(a) * w.v,
-      vy: sin(a) * w.v,
-      d: w.d * keen(),
-      boom: (w.boom || 0) * keen(),
-      l: w.r / w.v,
-      k,
-      n: w.pierce || 1,
-      h: [],
+      vx: cos(a) * GUN.v,
+      vy: sin(a) * GUN.v,
+      l: GUN.r / GUN.v,
       o: P,
     });
-    sfx(k);
+    sfx('rocket');
     EV = ev;
   }
   const nearShop = () => hypot(P.x - MX, P.y - 350) < 92;
@@ -2833,12 +2687,6 @@
         ty = foe.y;
         slow *= 1.45;
         if (A.rush && a.age % 3.2 < 0.9) slow *= 2.2;
-        if (A.quill && (a.shot = (a.shot || 0) - dt) <= 0 && hypot(tx - a.x, ty - a.y) < 300) {
-          a.shot = 2.4;
-          const q = atan2(ty - 24 - (a.y - 14), tx - a.x);
-          for (const w of [-0.24, 0, 0.24]) spit('quill', a.x, a.y - 14, q + w);
-          sfx('quill');
-        }
         if (hypot(tx - a.x, ty - a.y) < A.r + 13) {
           a.mv = 1;
           if (a.cd <= 0) {
@@ -2968,27 +2816,18 @@
     if (up.includes(a.foe)) return a.foe;
     return up.sort((p, q) => hypot(p.x - a.x, p.y - a.y) - hypot(q.x - a.x, q.y - a.y))[0] || null;
   }
-  // គ្រាប់ និងព្រួញ។ On a guest's screen they are only for show: the host decides the hits.
+  // គ្រាប់។ On a guest's screen they are only for show: the host decides the hits.
   function fly(dt) {
     for (const s of shots) {
       s.x += s.vx * dt;
       s.y += s.vy * dt;
       s.l -= dt;
-      for (const a of beasts) {
-        const r = ANI[a.k].r;
-        if (a.out || s.h.includes(a)) continue;
-        if (hypot(a.x - s.x, a.y - r * 0.6 - a.z - s.y) < r + 7) {
-          s.h.push(a);
-          if (!visiting) hit(a, s.d, atan2(s.vy, s.vx), s.o);
-          if (--s.n <= 0) {
-            s.l = 0;
-            break;
-          }
-        }
-      }
+      const a = beasts.find((a) => !a.out && hypot(a.x - s.x, a.y - ANI[a.k].r * 0.6 - a.z - s.y) < ANI[a.k].r + 7);
+      if (!a) continue;
+      s.l = 0;
+      if (!visiting) hit(a, GUN.d, atan2(s.vy, s.vx), s.o);
     }
-    if (!visiting)
-      for (const s of shots) if (s.l <= 0 && s.boom) blast(s);
+    if (!visiting) for (const s of shots) if (s.l <= 0) blast(s);
     shots = shots.filter((s) => s.l > 0);
   }
   function blast(s) {
@@ -2999,7 +2838,7 @@
     if (!calm) shake = 9;
     for (const a of beasts)
       if (!a.out && hypot(a.x - s.x, a.y - ANI[a.k].r * 0.6 - a.z - s.y) < BOOM + ANI[a.k].r * 0.5)
-        hit(a, s.boom, atan2(a.y - s.y, a.x - s.x), s.o);
+        hit(a, GUN.boom, atan2(a.y - s.y, a.x - s.x), s.o);
   }
   // ដំណើររបស់អ្នកលេងនៅលើម៉ាស៊ីននេះ
   function walk(dt) {
@@ -3052,7 +2891,7 @@
     P.cd -= dt;
     P.ac -= dt;
     P.hurt -= dt;
-    P.sw = max(0, P.sw - dt / (WEP[held()].cd * 0.8));
+    P.sw = max(0, P.sw - dt / (GUN.cd * 0.8));
     if (P.tx != null) {
       const q = hypot(P.tx - P.x, P.ty - P.y) > 300 ? 1 : min(1, dt * 14);
       P.x += (P.tx - P.x) * q;
@@ -3315,7 +3154,6 @@
         fence(s, S.fhp[i]);
       }),
     );
-    cups().forEach((k, i) => add(262, () => at(484 + i * 62, 262, () => trophy(k))));
     dogs.forEach((o) =>
       add(o.y, () =>
         at(
@@ -3376,7 +3214,7 @@
         at(P.x, P.y, () => {
           shade(17);
           if (P.down > 0) {
-            at(-20, -8, () => farmer(t, 0, '', 0.3, 0, 0, KR[max(0, P.id - 1) % 4], P.sk), P.d, 1, PI / 2);
+            at(-20, -8, () => farmer(t, 0, 0, 0.3, 0, 0, KR[max(0, P.id - 1) % 4], P.sk), P.d, 1, PI / 2);
             return;
           }
           if (P.hurt > 0 && floor(t * 18) % 2) X.globalAlpha = 0.4;
@@ -3386,7 +3224,7 @@
           if (P.sw > 0 || P.cd > -0.35) [a, wr] = [atan2(sin(la), cos(la)), 0];
           if (P.sw > 0) a -= P.sw * 0.18;
           X.scale(P.d * 1.06, 1.06);
-          farmer(t, P.mv, held(), a, 0, wr, KR[max(0, P.id - 1) % 4], P.sk);
+          farmer(t, P.mv, 1, a, 0, wr, KR[max(0, P.id - 1) % 4], P.sk);
         }),
       );
     Q.sort((a, b) => a.y - b.y);
@@ -3396,24 +3234,11 @@
         s.x,
         s.y,
         () => {
-          if (s.k === 'bow') {
-            ln(
-              [
-                [-14, 0],
-                [8, 0],
-              ],
-              2.6,
-              '#f3ead2',
-            );
-            pa('M8,-4 L15,0 L8,4Z', '#7f8a92');
-            pa('M-14,0 L-18,-4 L-10,0 L-18,4Z', '#c22a3a');
-          } else if (s.k === 'rocket') {
-            el(-19 - R() * 5, 0, 8, 3.4, '#ff9a3c');
-            el(-15, 0, 5, 2.4, '#ffe27a');
-            rr(-13, -4, 20, 8, 3, '#55663f');
-            pa('M7,-4 L16,0 L7,4Z', '#c22a3a');
-            pa('M-13,-4 L-18,-8 L-7,-4Z M-13,4 L-18,8 L-7,4Z', '#333f26');
-          } else el(0, 0, 4.4, 4.4, '#5a3a22');
+          el(-19 - R() * 5, 0, 8, 3.4, '#ff9a3c');
+          el(-15, 0, 5, 2.4, '#ffe27a');
+          rr(-13, -4, 20, 8, 3, '#55663f');
+          pa('M7,-4 L16,0 L7,4Z', '#c22a3a');
+          pa('M-13,-4 L-18,-8 L-7,-4Z M-13,4 L-18,8 L-7,4Z', '#333f26');
         },
         1,
         1,
@@ -3421,21 +3246,9 @@
       );
     for (const s of darts)
       at(s.x, s.y, () => {
-        if (s.k === 'fire') {
-          el(-13 - R() * 5, 0, 12, 6.5, '#ff6a2ab0');
-          el(-3, 0, 11, 9.5, '#ff8a2a');
-          el(1, 0, 7, 6.4, '#ffe27a');
-        } else {
-          ln(
-            [
-              [-13, 0],
-              [7, 0],
-            ],
-            2.6,
-            '#f6ead2',
-          );
-          el(8, 0, 2.2, 1.8, '#2a1a12');
-        }
+        el(-13 - R() * 5, 0, 12, 6.5, '#ff6a2ab0');
+        el(-3, 0, 11, 9.5, '#ff8a2a');
+        el(1, 0, 7, 6.4, '#ffe27a');
       }, 1, 1, atan2(s.vy, s.vx));
     // ដូងកំពុងធ្លាក់
     for (const o of omens) if (o.s === 'nut' && o.l < 0.6) at(o.x, o.y - 10 - o.l * 720, coconut, 1, 1, o.l * 9);
@@ -3477,7 +3290,7 @@
         lg.fillRect(X0 - r * q, Y0 - r * q, r * q * 2, r * q * 2);
       };
       for (const h of team()) lamp(h.x, h.y - 20, 215, 0.92);
-      for (const s of darts) if (s.k === 'fire') lamp(s.x, s.y, 90, 0.7);
+      for (const s of darts) lamp(s.x, s.y, 90, 0.7);
       for (const a of beasts) if (ANI[a.k].boss) lamp(a.x, a.y - 60 - a.z, 210, 0.75);
       lamp(FX, FY, 330, 0.5);
       lamp(HX, 250, 150, 0.85);
@@ -3701,7 +3514,7 @@
       fy,
       () => {
         shade(20);
-        farmer(t, 0, 'bow', 0.15, 1, -1.15 + sin(t * 2) * 0.05, KR[0], P.sk);
+        farmer(t, 0, 1, 0.15, 1, -1.15 + sin(t * 2) * 0.05, KR[0], P.sk);
       },
       fs,
     );
@@ -3775,10 +3588,6 @@
     water: () => noise(0.18, 0.09, 3000),
     buy: () => [520, 660, 880].forEach((f, i) => tone(f, 0.12, 'triangle', 0.11, 0, i * 0.07)),
     sell: () => [880, 1100, 1320, 1760].forEach((f, i) => tone(f, 0.1, 'triangle', 0.09, 0, i * 0.05)),
-    bow: () => {
-      tone(300, 0.12, 'sawtooth', 0.05, 120);
-      noise(0.05, 0.05, 4000);
-    },
     rocket: () => {
       noise(0.4, 0.2, 900);
       tone(190, 0.3, 'sawtooth', 0.06, 60);
@@ -3805,8 +3614,7 @@
       noise(0.4, 0.2, 1600);
       tone(320, 0.35, 'sawtooth', 0.06, 90);
     },
-    quill: () => [900, 1100, 1300].forEach((f, i) => tone(f, 0.05, 'triangle', 0.07, 400, i * 0.03)),
-    trophy: () => [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => tone(f, 0.24, 'triangle', 0.13, 0, i * 0.11)),
+    win: () => [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => tone(f, 0.24, 'triangle', 0.13, 0, i * 0.11)),
     crunch: () => noise(0.14, 0.14, 900),
     crack: () => {
       noise(0.16, 0.18, 700);
@@ -3870,13 +3678,10 @@
     X.translate(24, 24);
     const who = SK.findIndex((q) => q.i === k);
     // មកុដអប្សរាខ្ពស់ជាងគេ
-    if (who >= 0) at(-1, k === 'apsara' ? 43 : 41, () => farmer(0, 0, '', 1.35, 1, 0, KR[0], who), k === 'apsara' ? 0.93 : 0.98);
+    if (who >= 0) at(-1, k === 'apsara' ? 43 : 41, () => farmer(0, 0, 0, 1.35, 1, 0, KR[0], who), k === 'apsara' ? 0.93 : 0.98);
     else if (CROP[k]) at(0, 2, fruit, 1.05);
-    else if (WEP[k]) {
-      const q = { bow: 0.92, rocket: 0.62 }[k] || 1,
-        o = { bow: 13, rocket: 14 }[k];
-      at(-o * 0.7 * q, o * 0.7 * q, () => weapon(k), q, q, -PI / 4);
-    } else if (k === 'water') pa('M0,-18 Q16,2 10,11 Q0,22 -10,11 Q-16,2 0,-18Z', '#36a3cf');
+    else if (k === 'rocket') at(-6, 6, bazooka, 0.62, 0.62, -PI / 4);
+    else if (k === 'water') pa('M0,-18 Q16,2 10,11 Q0,22 -10,11 Q-16,2 0,-18Z', '#36a3cf');
     else if (k === 'plant') {
       ln(
         [
@@ -3897,7 +3702,7 @@
       at(9, 8, () => crop(0.5, 0, 0, 0), 0.5);
     } else if (AW[k]) {
       const q = 44 / AW[k];
-      at(k === 'buff' || k === 'boar' ? -2 : -1, k === 'bird' || k === 'bat' ? 4 : 18, () => animal(k, 0.4, 0), q);
+      at(k === 'boar' ? -2 : -1, k === 'bird' || k === 'bat' ? 4 : 18, () => animal(k, 0.4, 0), q);
     }
     X = g;
   }
@@ -3920,7 +3725,7 @@
     if (Net.user && !visiting && Net.state === 'auth') return 'គណនីបានចាកចេញ សូមទៅទំព័រដើម ហើយចូលគណនីម្ដងទៀត';
     return '';
   };
-  let lastA = '';
+  let lastA = null;
   function hud() {
     set('mv', riel(S.money));
     set('pt', (S.ph === 'day' ? 'ថ្ងៃទី ' : 'យប់ទី ') + km(min(S.day, GOAL)) + '/' + km(GOAL));
@@ -3951,12 +3756,10 @@
     $('hint').hidden = !h;
     set('hint', h);
     const a = ctx(),
-      i = a || 'plant',
-      key = a + held();
-    if (key !== lastA) {
-      lastA = key;
+      i = a || 'plant';
+    if (a !== lastA) {
+      lastA = a;
       icon($('bF').firstChild, i === 'plant' || i === 'pick' ? 'rice' : i);
-      icon($('bA').firstChild, held());
       $('bF').lastChild.textContent = { plant: 'ដាំ', water: 'ស្រោចទឹក', shop: 'ចូលផ្សារ', pick: 'ប្រមូល' }[i];
       $('bF').classList.toggle('off', !a);
     }
@@ -3990,7 +3793,7 @@
   const total = () => S.inv.rice * price();
   // What a size of the land has
   const about = ([c, r, f, w, d]) =>
-    `${km(c * r)} ឡូត៍ មាន${FN[f]} ឆ្កែយាម ${km(d)} ក្បាល ហើយស្រោចទឹកខ្លួនឯង${w < 3 ? 'ពីរភាគបីនៃដី' : 'លើដីទាំងអស់'}${S.land ? '' : '។ បានបាហ្សូកាជំនួសស្នា៖ គ្រាប់ផ្ទុះ ត្រូវសត្វទាំងហ្វូងក្នុងពេលតែមួយ'}`;
+    `${km(c * r)} ឡូត៍ មាន${FN[f]} ឆ្កែយាម ${km(d)} ក្បាល ហើយស្រោចទឹកខ្លួនឯង${w < 3 ? 'ពីរភាគបីនៃដី' : 'លើដីទាំងអស់'}`;
   const inShop = () => mode === 'menu' && box.querySelector('[data-l]');
   function shop() {
     const q = S.price.rice,
@@ -4057,9 +3860,7 @@
     `<footer>${a ? `<button class="btn w" data-m="${a[0]}">${a[1]}</button>` : ''}<button class="btn" data-m="${b[0]}">${b[1]}</button></footer>`;
   const NT = {
       deer: 'រមាំងរត់លឿន ហើយលោតរំលងរបងបាន',
-      porc: 'ប្រមាខឹងបាញ់បន្លា សូមគេចឲ្យផុត',
       wolf: 'ចចកមកជាហ្វូង ដេញខាំពូសុខ',
-      locust: 'កណ្ដូបមកមួយហ្វូងធំ បាហ្សូកាដេញវាបានលឿន',
       bear: 'ខ្លាឃ្មុំមាំណាស់ ស៊ីច្រើន ហើយបំបែករបងលឿន',
       rhino: 'រមាសស្ទុះបុក ហើយបំបែករបងលឿនណាស់',
       kboar: 'ចេញពីផ្លូវក្រហម មុនវាស្ទុះបុក។ ពេលវាវិលមុខ វាយឲ្យខ្លាំង!',
@@ -4068,9 +3869,7 @@
       naga: 'គេចពីដុំភ្លើង និងទឹកដែលផុសពីដី!',
       monkey: 'ស្វាលួចផលទុំ ហើយឡើងរំលងរបងឬស្សី',
       boar: 'ជ្រូកព្រៃខឹង ហើយដេញបុកពេលត្រូវវាយ',
-      eleph: 'ដំរីមាំណាស់ ត្រូវការអាវុធខ្លាំង និងរបងរឹង',
-      buff: 'ក្របីព្រៃបំបែករបងលឿន',
-      rabbit: 'ទន្សាយរត់លឿន ហើយស៊ីដំណាំលឿន',
+      eleph: 'ដំរីមាំណាស់ បាញ់វាឲ្យបានមុនពេលវាដល់របង',
       bat: 'ប្រចៀវហោះមកលួចផលទុំ ប្រមូលឲ្យអស់មុនយប់',
       snake: 'ពស់លូនឆ្លងរបង ហើយដេញចឹកពូសុខ',
       croc: 'ក្រពើឡើងពីស្រះទឹក ស៊ីច្រើន និងកាច់របងខ្លាំង',
@@ -4086,7 +3885,7 @@
     open(
       `<header class="krama"><h2 id="bt">${ft ? nick() + 'សន្លប់' : 'ភ្លឺហើយ!'}</h2><span class="chip">ថ្ងៃទី ${km(S.day)}</span></header><div id="in">${ft ? `<p class="note">អ្នកភូមិជួយសង្គ្រោះ${nick()}ទាន់។ បាត់ជីវិតមួយ និងលុយ ${riel(rep.lostM)}។ យប់នេះ សត្វនឹងមកតិចជាងមុន។</p>` : ''}
  <div class="row"><span>ដេញសត្វបាន</span><b>${km(c.reduce((a, b) => a + b[1], 0))} ក្បាល</b></div><div class="row"><span>រង្វាន់ពីភូមិ</span><b class="up">${riel(rep.b)}</b></div><div class="row"><span>ដំណាំបាត់បង់</span><b>${km(rep.lost)} ឡូត៍</b></div>
- ${S.day === GOAL ? '<p class="note"><b>នេះជាយប់ចុងក្រោយ!</b> ការពារយប់នេះឲ្យបាន ដើម្បីឈ្នះ។</p>' : ''}${rep.up ? '<p class="note"><b>ចម្ការរីកចម្រើនណាស់!</b> សត្វកាន់តែហ៊ាន៖ យប់នេះវាមកច្រើនជាងមុន ហើយបុកខ្លាំងជាងមុន។</p>' : ''}${won.map((k) => `<div class="new">${cv(k)}<div><b>ឈ្នះ${ANI[k].n}!</b><br>ពាន ${km(cups().length)}/${km(LAIR.length)} · អាវុធខ្លាំងជាងមុន ${km(cups().length * 5)}%${rep.heart ? ' ព្រមទាំងជីវិត +១' : ''}</div></div>`).join('')}${boss ? `<div class="new">${cv(boss)}<div><b>យប់នេះ ${ANI[boss].n}នឹងមក!</b><br>${NT[boss]}</div></div>` : ''}${k ? `<div class="new">${cv(k)}<div><b>យប់នេះ ${ANI[k].n}នឹងមក</b><br>${named(NT[k])}</div></div>` : ''}</div>${foot(['play', 'ធ្វើចម្ការ'], ['shop', 'ទៅផ្សារ'])}`,
+ ${S.day === GOAL ? '<p class="note"><b>នេះជាយប់ចុងក្រោយ!</b> ការពារយប់នេះឲ្យបាន ដើម្បីឈ្នះ។</p>' : ''}${rep.up ? '<p class="note"><b>ចម្ការរីកចម្រើនណាស់!</b> សត្វកាន់តែហ៊ាន៖ យប់នេះវាមកច្រើនជាងមុន ហើយបុកខ្លាំងជាងមុន។</p>' : ''}${won.map((k) => `<div class="new">${cv(k)}<div><b>ឈ្នះ${ANI[k].n}!</b><br>រង្វាន់ ${riel(prize(n))}${rep.heart ? ' និងជីវិត +១' : ''}</div></div>`).join('')}${boss ? `<div class="new">${cv(boss)}<div><b>យប់នេះ ${ANI[boss].n}នឹងមក!</b><br>${NT[boss]}</div></div>` : ''}${k ? `<div class="new">${cv(k)}<div><b>យប់នេះ ${ANI[k].n}នឹងមក</b><br>${named(NT[k])}</div></div>` : ''}</div>${foot(['play', 'ធ្វើចម្ការ'], ['shop', 'ទៅផ្សារ'])}`,
       's',
     );
   }
@@ -4121,9 +3920,9 @@
           localStorage.setItem('psok-best', max(+localStorage.getItem('psok-best') || 0, GOAL));
         } catch (e) {}
     }
-    sfx('trophy');
+    sfx('win');
     open(
-      `<header class="krama"><h2 id="bt">ជ័យជំនះ!</h2></header><div id="in"><div class="new">${cv(SK[P.sk].i)}<div><b>${nick()}ការពារចម្ការបានគ្រប់ ${km(GOAL)} យប់!</b><br>សត្វព្រៃលែងហ៊ានមកទៀតហើយ។ ភូមិទាំងមូលអរគុណអ្នក។</div></div><div class="row"><span>ដេញសត្វបានសរុប</span><b>${km(S.chased)} ក្បាល</b></div><div class="row"><span>រកលុយបានសរុប</span><b>${riel(S.earned)}</b></div><div class="row"><span>ពានមេសត្វ</span><b>${km(cups().length)}/${km(LAIR.length)}</b></div></div>${visiting ? foot(null, ['title', 'ចេញពីបន្ទប់']) : foot(['title', 'ទំព័រដើម'], ['new', 'លេងម្ដងទៀត'])}`,
+      `<header class="krama"><h2 id="bt">ជ័យជំនះ!</h2></header><div id="in"><div class="new">${cv(SK[P.sk].i)}<div><b>${nick()}ការពារចម្ការបានគ្រប់ ${km(GOAL)} យប់!</b><br>សត្វព្រៃលែងហ៊ានមកទៀតហើយ។ ភូមិទាំងមូលអរគុណអ្នក។</div></div><div class="row"><span>ដេញសត្វបានសរុប</span><b>${km(S.chased)} ក្បាល</b></div><div class="row"><span>រកលុយបានសរុប</span><b>${riel(S.earned)}</b></div></div>${visiting ? foot(null, ['title', 'ចេញពីបន្ទប់']) : foot(['title', 'ទំព័រដើម'], ['new', 'លេងម្ដងទៀត'])}`,
       's lock',
     );
     // It comes in the middle of a fight: a tap meant for an animal must not press a button.
@@ -4312,7 +4111,7 @@
       `<header class="krama"><h2 id="bt">បន្ទប់លេង</h2><span class="chip">${km(r.players.length)}/${km(4)}</span></header><div id="in"><p class="note mid">លេខកូដបន្ទប់</p><p class="big">${esc(r.code)}</p>
 <button class="btn w wide" data-m="copy">ចម្លងតំណសម្រាប់ផ្ញើឲ្យមិត្ត</button>
 ${r.players.map((p) => `<div class="row"><span><i class="dot" style="background:${KR[(num(p.id, 1, 9) - 1) % 4][0]}"></i>${esc(p.name)}${p.id === r.me ? ' (អ្នក)' : ''}</span><b>${p.id === 1 ? 'ម្ចាស់ចម្ការ' : p.on ? '' : 'ដាច់…'}</b></div>`).join('')}
-<p class="note">${visiting ? 'អ្នកកំពុងជួយចម្ការរបស់មិត្ត។ ចម្ការរបស់អ្នកផ្ទាល់នៅដដែល។' : 'លុយ អាវុធ និងដំណាំប្រើរួមគ្នា ហើយរក្សាទុកក្នុងគណនីរបស់អ្នក។ បើអ្នកចេញ បន្ទប់នឹងបិទ។'}</p></div>${foot(['part', visiting ? 'ចេញពីបន្ទប់' : 'បិទបន្ទប់'], ['play', 'លេងបន្ត'])}`,
+<p class="note">${visiting ? 'អ្នកកំពុងជួយចម្ការរបស់មិត្ត។ ចម្ការរបស់អ្នកផ្ទាល់នៅដដែល។' : 'លុយ ដី និងដំណាំប្រើរួមគ្នា ហើយរក្សាទុកក្នុងគណនីរបស់អ្នក។ បើអ្នកចេញ បន្ទប់នឹងបិទ។'}</p></div>${foot(['part', visiting ? 'ចេញពីបន្ទប់' : 'បិទបន្ទប់'], ['play', 'លេងបន្ត'])}`,
       's room',
     );
   }
@@ -4434,7 +4233,8 @@ ${r.players.map((p) => `<div class="row"><span><i class="dot" style="background:
   // (plots, money, fences) goes out when it changes. Guests move, swing and let crops grow on their own
   // screens at once and ask the host for everything else.
   const SEND = 1 / 10;
-  const AK = Object.keys(ANI),
+  // Rooms and saved nights name an animal by its place in this list. New ones go last, '' stands for one that is gone.
+  const AK = ['bird', 'rat', 'monkey', 'boar', '', 'eleph', '', 'bat', 'snake', 'croc', 'tiger', 'deer', '', 'wolf', '', 'bear', 'rhino', 'kboar', 'kmonk', 'yeak', 'naga'],
     CK = Object.keys(CROP);
   let castT = 0,
     farmT = 0,
@@ -4678,7 +4478,7 @@ ${r.players.map((p) => `<div class="row"><span><i class="dot" style="background:
       const T = num(v[6], 0.1, 5);
       omens.push({ k: v[0] === 'l' ? 'l' : 'o', x: pos(v[1]), y: pos(v[2]), r: num(v[3], 1, 300), q: num(v[4], -9, 9), len: num(v[5], 0, 900), T, l: T, s: String(v[7]) });
     } else if (k === 'v') omens = omens.filter((o) => o.s !== 'dash' && o.s !== 'slam');
-    else if (k === 'f') spit(v[0] === 'fire' ? 'fire' : 'quill', pos(v[1]), pos(v[2]), num(v[3], -9, 9));
+    else if (k === 'f') spit(pos(v[0]), pos(v[1]), num(v[2], -9, 9));
     else if (k === 'z') rings.push({ x: pos(v[0]), y: pos(v[1]), r: num(v[2], 0, 240), l: 1 });
     else if (k === 'b') banner(String(v[0]).slice(0, 80));
     else if (k === 'a') {
@@ -4908,7 +4708,6 @@ ${r.players.map((p) => `<div class="row"><span><i class="dot" style="background:
       int = (k, a, b) => (o[k] = floor(num(s[k], a, b)));
     int('day', 1, GOAL + 1);
     int('lives', 0, 5);
-    int('tro', 0, 2 ** LAIR.length - 1);
     o.skin = skin(s.skin);
     int('tut', 0, 9);
     int('ease', 0, 3);
@@ -5031,7 +4830,7 @@ ${r.players.map((p) => `<div class="row"><span><i class="dot" style="background:
     P.md = 0;
     P.mx = null;
     P.cd = P.sw = 0;
-    lastA = '';
+    lastA = null;
     sync();
     const vw = W / Z,
       vh = H / Z;
@@ -5074,6 +4873,7 @@ ${r.players.map((p) => `<div class="row"><span><i class="dot" style="background:
     (q, i) => `<button data-k="${i}" title="${q.n}" aria-label="${q.n}"><canvas width="144" height="144" data-i="${q.i}"></canvas></button>`,
   ).join('');
   icons($('pick'));
+  icon($('bA').firstChild, 'rocket');
   $('pick').onclick = (e) => {
     const b = e.target.closest('button');
     if (b) wear((chosen = +b.dataset.k));
