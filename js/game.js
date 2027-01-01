@@ -41,22 +41,22 @@
     NIGHT = 75,
     LONG = 40, // វិនាទីបន្ថែម ពេលមេសត្វនៅក្នុងចម្ការ
     GOAL = 90;
-  // DAY, NIGHT = រយៈពេលជាវិនាទី · GOAL = យប់ចុងក្រោយ ការពារបានគឺឈ្នះ · LAND = ទំហំដី [ជួរឈរ, ជួរដេក, កម្រិតរបង, ប៉ុន្មានភាគបីនៃដីដែលស្រោចទឹកខ្លួនឯង, ចំនួនឆ្កែយាម, តម្លៃ]
-  // The fence, the water and the dogs are not sold: they come with the land.
+  // DAY, NIGHT = រយៈពេលជាវិនាទី · GOAL = យប់ចុងក្រោយ ការពារបានគឺឈ្នះ · LAND = ទំហំដី [ជួរឈរ, ជួរដេក, កម្រិតរបង, ប៉ុន្មានភាគបីនៃដីដែលស្រោចទឹកខ្លួនឯង, ចំនួនឆ្កែយាម, តម្លៃ, បាហ្សូកា]
+  // The land is all there is to buy: the fence, the water, the dogs and the bazooka come with it.
   const LAND = [
-    [4, 3, 1, 0, 0, 0],
-    [5, 4, 1, 1, 1, 10000],
-    [6, 4, 2, 1, 1, 50000],
-    [7, 5, 2, 2, 2, 250000],
-    [8, 6, 3, 2, 3, 1500000],
-    [10, 7, 3, 3, 3, 6000000],
+    [4, 3, 1, 0, 0, 0, 0],
+    [5, 4, 1, 1, 1, 10000, 0],
+    [6, 4, 2, 1, 1, 200000, 1],
+    [7, 5, 2, 2, 2, 500000, 1],
+    [8, 6, 3, 2, 3, 1500000, 1],
+    [10, 7, 3, 3, 3, 6000000, 1],
   ];
   // ដំណាំ៖ n ឈ្មោះ · c ថ្លៃពូជ · s តម្លៃលក់ · g វិនាទីលូតលាស់
   const CROP = {
     rice: { n: 'ស្រូវ', c: 200, s: 900, g: 30 },
   };
-  // អាវុធ៖ p តម្លៃ · d កម្លាំង · cd វិនាទីរង់ចាំ · r ចម្ងាយ · v ល្បឿនគ្រាប់ · pierce ទម្លុះបានប៉ុន្មានក្បាល
-  // Everyone starts with the bow. The bazooka takes its place for the whole farm.
+  // អាវុធ៖ d កម្លាំង · cd វិនាទីរង់ចាំ · r ចម្ងាយ · v ល្បឿនគ្រាប់ · pierce ទម្លុះបានប៉ុន្មានក្បាល
+  // Everyone starts with the bow. The bazooka takes its place once the land is big enough.
   const WEP = {
     bow: {
       d: 14,
@@ -67,14 +67,11 @@
     },
     // boom = កម្លាំងផ្ទុះ ត្រូវសត្វទាំងអស់ក្នុងរង្វង់ BOOM
     rocket: {
-      n: 'បាហ្សូកា',
-      p: 300000,
       d: 75,
       cd: 1.2,
       r: 480,
       v: 480,
       boom: 155,
-      t: 'ជំនួសស្នា៖ គ្រាប់ផ្ទុះ ត្រូវសត្វទាំងហ្វូងក្នុងពេលតែមួយ',
     },
   };
   const BOOM = 110;
@@ -125,7 +122,6 @@
     money: 5000,
     lives: 3,
     hp: 100,
-    own: ['bow'],
     inv: Object.fromEntries(Object.keys(CROP).map((k) => [k, 0])),
     price: Object.fromEntries(Object.keys(CROP).map((k) => [k, 1])),
     land: 0,
@@ -2047,7 +2043,7 @@
     mates = new Map(), // អ្នកលេងផ្សេងទៀតក្នុងបន្ទប់
     team = () => [P, ...mates.values()];
   // The weapon everybody on this farm holds
-  const held = () => (S.own.includes('rocket') ? 'rocket' : 'bow');
+  const held = () => (grid()[6] ? 'rocket' : 'bow');
   const skin = (v) => floor(num(v, 0, SK.length - 1));
   // ឈ្មោះតួអង្គដែលកំពុងលេង សម្រាប់ដាក់ក្នុងអត្ថបទ
   const nick = () => SK[P.sk].n,
@@ -4288,11 +4284,9 @@
   };
   const price = () => round((CROP.rice.s * S.price.rice) / 10) * 10;
   const total = () => S.inv.rice * price();
-  const buyB = (id, p, off) =>
-    `<button class="btn" data-b="${id}" ${off || S.money < p ? 'disabled' : ''}>${off || riel(p)}</button>`;
   // What a size of the land has
-  const about = ([c, r, f, w, d]) =>
-    `${km(c * r)} ឡូត៍ មាន${FN[f]} ឆ្កែយាម ${km(d)} ក្បាល ហើយស្រោចទឹកខ្លួនឯង${['', 'មួយភាគបីនៃដី', 'ពីរភាគបីនៃដី', 'លើដីទាំងអស់'][w]}`;
+  const about = ([c, r, f, w, d, , g]) =>
+    `${km(c * r)} ឡូត៍ មាន${FN[f]} ឆ្កែយាម ${km(d)} ក្បាល ហើយស្រោចទឹកខ្លួនឯង${['', 'មួយភាគបីនៃដី', 'ពីរភាគបីនៃដី', 'លើដីទាំងអស់'][w]}${g && !grid()[6] ? '។ បានបាហ្សូកាជំនួសស្នា៖ គ្រាប់ផ្ទុះ ត្រូវសត្វទាំងហ្វូងក្នុងពេលតែមួយ' : ''}`;
   const inShop = () => mode === 'menu' && box.querySelector('[data-l]');
   function shop() {
     const q = S.price.rice,
@@ -4309,42 +4303,33 @@
       'land',
       `ពង្រីកដី <span style="color:#6a4a4c">${km(S.land)}/${km(LAND.length - 1)}</span>`,
       next ? about(next) : 'ដីធំបំផុតហើយ',
-      next ? buyB('land', next[5]) : buyB('land', 0, 'ពេញហើយ'),
+      `<button class="btn" data-b ${next && S.money >= next[5] ? '' : 'disabled'}>${next ? riel(next[5]) : 'ពេញហើយ'}</button>`,
     );
-    const { n: name, t, p } = WEP.rocket;
-    const gun = row('rocket', name, t, buyB('rocket', p, S.own.includes('rocket') && 'មានហើយ'));
     open(
-      `<header class="krama"><h2 id="bt">ផ្សារភូមិ</h2><span class="chip">${riel(S.money)}</span></header><div id="in">${rice + land + gun}</div><footer><button class="btn w" data-x>ត្រឡប់ទៅចម្ការ</button></footer>`,
+      `<header class="krama"><h2 id="bt">ផ្សារភូមិ</h2><span class="chip">${riel(S.money)}</span></header><div id="in">${rice + land}</div><footer><button class="btn w" data-x>ត្រឡប់ទៅចម្ការ</button></footer>`,
     );
     if (n) box.querySelector('[data-l]').focus({ preventScroll: true });
   }
   // Prices and limits are checked again here: two players can press the same button together.
-  function buy(id, h = P) {
+  function buy(h = P) {
     if (visiting) {
       sfx('buy');
-      return Net.send({ k: 'b', id });
+      return Net.send({ k: 'b' });
     }
-    const w = has(WEP, id) && WEP[id];
-    if (w) {
-      if (S.money < w.p || S.own.includes(id)) return;
-      S.money -= w.p;
-      S.own.push(id);
-    } else {
-      const p = id === 'land' && LAND[S.land + 1] ? LAND[S.land + 1][5] : 0;
-      if (!p || S.money < p) return;
-      S.money -= p;
-      const [oc, or] = grid(),
-        old = S.plots;
-      S.land++;
-      const [nc, nr] = grid(),
-        dx = floor((nc - oc) / 2),
-        dy = floor((nr - or) / 2);
-      S.plots = Array.from({ length: nc * nr }, () => ({ c: '', g: 0, w: 0, h: 20 }));
-      old.forEach((q, i) => (S.plots[(floor(i / oc) + dy) * nc + (i % oc) + dx] = q));
-      S.fhp = [];
-      beasts.forEach((a) => (a.tg = -1));
-      sync();
-    }
+    const next = LAND[S.land + 1];
+    if (!next || S.money < next[5]) return;
+    S.money -= next[5];
+    const [oc, or] = grid(),
+      old = S.plots;
+    S.land++;
+    const [nc, nr] = grid(),
+      dx = floor((nc - oc) / 2),
+      dy = floor((nr - or) / 2);
+    S.plots = Array.from({ length: nc * nr }, () => ({ c: '', g: 0, w: 0, h: 20 }));
+    old.forEach((q, i) => (S.plots[(floor(i / oc) + dy) * nc + (i % oc) + dx] = q));
+    S.fhp = [];
+    beasts.forEach((a) => (a.tg = -1));
+    sync();
     sfx('buy');
     if (h === P) shop();
   }
@@ -4456,7 +4441,7 @@
     const b = e.target.closest('button');
     if (!b) return;
     const d = b.dataset;
-    if (d.b) buy(d.b);
+    if ('b' in d) buy();
     else if ('l' in d) sell();
     else if ('x' in d) close();
     else if (d.m === 'play') close();
@@ -4851,7 +4836,7 @@ ${r.players.map((p) => `<div class="row"><span><i class="dot" style="background:
       const p = Number.isInteger(d.i) && S.plots[d.i];
       if (p && d.d === 'plant' && !p.c) work(d.i, 'plant');
       else if (p && d.d === 'water' && p.c && p.g < 1 && p.w <= 0) work(d.i, 'water');
-    } else if (d.k === 'b' && typeof d.id === 'string') buy(d.id, h);
+    } else if (d.k === 'b') buy(h);
     else if (d.k === 'l') sell(h);
     who = 0;
     farmT = min(farmT, 0.03);
@@ -5175,7 +5160,7 @@ ${r.players.map((p) => `<div class="row"><span><i class="dot" style="background:
       sniper: [220000], tower: [60000, 130000], hen: [6000, 9000, 12000, 15000, 18000], rod: [8000, 40000, 150000],
       sword: [10000], scare: [3000, 5000, 7000, 9000], juice: [800, 800, 800, 800, 800], ox: [25000, 80000, 200000], tuk: [90000],
       gun: [95000], fire: [1500, 1500, 1500, 1500, 1500], fence: [5000, 25000, 110000], sprink: [15000, 50000, 140000],
-      dog: [18000, 40000, 62000],
+      dog: [18000, 40000, 62000], rocket: [450000],
     },
     WILT = { mango: [19000, 38000], gem: [100000, 190000], rbow: [150000, 290000], moon: [220000, 430000], dragon: [7500, 15000], jack: [28000, 55000], grice: [60000, 115000], melon: [1800, 4100], pump: [800, 2000], coco: [40000, 78000], corn: [300, 850], durian: [13000, 26000], pepper: [4000, 8400] },
     // The market changed its prices once. Farms from before that have a field `won`, later ones do not.
@@ -5186,7 +5171,7 @@ ${r.players.map((p) => `<div class="row"><span><i class="dot" style="background:
       basket: [20000, 150000, 900000], cart: [20000, 150000, 1200000], shoes: [8000, 60000, 400000],
       gold: [1400000], fert: [10000, 100000, 800000], armor: [12000, 120000, 900000], sharp: [30000, 400000, 5000000],
       sniper: [2800000], tower: [120000, 900000], ox: [25000, 200000, 1500000], gun: [180000],
-      fence: [5000, 60000, 600000], sprink: [15000, 120000, 900000], dog: [18000, 90000, 350000],
+      fence: [5000, 60000, 600000], sprink: [15000, 120000, 900000], dog: [18000, 90000, 350000], rocket: [10000000],
     },
     WILTED = { dragon: [7000, 13500], jack: [16000, 30000], grice: [30000, 56000], melon: [1800, 3900], pump: [800, 1900], coco: [22000, 41500], corn: [300, 850], durian: [11000, 21000], pepper: [4000, 7900] };
   function refund(s) {
@@ -5206,6 +5191,7 @@ ${r.players.map((p) => `<div class="row"><span><i class="dot" style="background:
                   fence: [5000, 60000, 'tower' in s ? 600000 : 800000],
                   sprink: [15000, 120000, 'tower' in s ? 900000 : 'ox' in s ? 2000000 : 3000000],
                   dog: [18000, 90000, 'tower' in s ? 350000 : 500000],
+                  rocket: ['tower' in s ? 10000000 : 'fence' in s ? 1200000 : 'past' in s ? 300000 : 600000],
                 },
             WILTED,
           ];
@@ -5241,7 +5227,6 @@ ${r.players.map((p) => `<div class="row"><span><i class="dot" style="background:
     // Farms from before earned more for their day, and their animals must not get bolder because of that.
     o.past = s.inv && 'pepper' in s.inv ? o.earned * (1 - 0.85 / o.day ** 0.3) : num(s.past, 0, o.earned);
     o.hp = num(s.hp, 1, 100);
-    o.own = Object.keys(WEP).filter((k) => k === 'bow' || (Array.isArray(s.own) && s.own.includes(k)));
     for (const k in CROP) {
       o.inv[k] = floor(num(s.inv && s.inv[k], 0, 1e6));
       // A farm saved before this crop existed has no price for it yet.
