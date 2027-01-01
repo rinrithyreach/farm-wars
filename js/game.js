@@ -41,22 +41,21 @@
     NIGHT = 75,
     LONG = 40, // វិនាទីបន្ថែម ពេលមេសត្វនៅក្នុងចម្ការ
     GOAL = 90;
-  // DAY, NIGHT = រយៈពេលជាវិនាទី · GOAL = យប់ចុងក្រោយ ការពារបានគឺឈ្នះ · LAND = ទំហំដី [ជួរឈរ, ជួរដេក, កម្រិតរបង, ប៉ុន្មានភាគបីនៃដីដែលស្រោចទឹកខ្លួនឯង, ចំនួនឆ្កែយាម, តម្លៃ, បាហ្សូកា]
-  // The land is all there is to buy: the fence, the water, the dogs and the bazooka come with it.
+  // DAY, NIGHT = រយៈពេលជាវិនាទី · GOAL = យប់ចុងក្រោយ ការពារបានគឺឈ្នះ · LAND = ទំហំដី [ជួរឈរ, ជួរដេក, កម្រិតរបង, ប៉ុន្មានភាគបីនៃដីដែលស្រោចទឹកខ្លួនឯង, ចំនួនឆ្កែយាម, តម្លៃ]
+  // The land is all there is to buy: the fence, the water, the dogs and (from the first upgrade on) the bazooka
+  // come with it.
   const LAND = [
-    [4, 3, 1, 0, 0, 0, 0],
-    [5, 4, 1, 1, 1, 10000, 0],
-    [6, 4, 2, 1, 1, 200000, 1],
-    [7, 5, 2, 2, 2, 500000, 1],
-    [8, 6, 3, 2, 3, 1500000, 1],
-    [10, 7, 3, 3, 3, 6000000, 1],
+    [4, 3, 1, 0, 0, 0],
+    [6, 4, 2, 1, 1, 60000],
+    [8, 6, 3, 2, 3, 1000000],
+    [10, 7, 3, 3, 3, 5000000],
   ];
   // ដំណាំ៖ n ឈ្មោះ · c ថ្លៃពូជ · s តម្លៃលក់ · g វិនាទីលូតលាស់
   const CROP = {
     rice: { n: 'ស្រូវ', c: 200, s: 900, g: 30 },
   };
   // អាវុធ៖ d កម្លាំង · cd វិនាទីរង់ចាំ · r ចម្ងាយ · v ល្បឿនគ្រាប់ · pierce ទម្លុះបានប៉ុន្មានក្បាល
-  // Everyone starts with the bow. The bazooka takes its place once the land is big enough.
+  // Everyone starts with the bow. The bazooka takes its place with the first bigger land.
   const WEP = {
     bow: {
       d: 14,
@@ -1229,29 +1228,20 @@
     }
     X.restore();
   }
-  // ត្រី និងរបស់ដែលស្ទូចបាន
+  // ត្រីដែលស្ទូចបាន
   function catchOf(k) {
-    if (k === 'boot') {
-      pa('M-10,-15 L3,-15 L4,1 Q16,2 17,9 L17,13 L-10,13Z', '#6b4326');
-      pa('M-10,-15 L3,-15 L3.4,-10 L-10,-10Z', '#8a5a30');
-      rr(-11, 11, 29, 4, 1.5, '#2a1a12');
-      pa('M3,-6 l-5,1 M4,-1 l-5,1', 0, '#e8d3a6', 1.8);
-      el(-4, 5, 2.6, 2.6, '#46b0d8');
-      return;
-    }
-    if (k === 'box') return at(0, 14, () => treasure('chest'), 0.85);
     const [a, b, c] = FISH[k].c,
       big = k === 'raj' ? 1.25 : k === 'riel' ? 0.85 : 1;
     X.save();
     X.scale(big, big);
     pa('M-13,0 L-25,-10 Q-21,0 -25,10Z', c);
-    pa(k === 'cat' || k === 'ros' ? 'M-10,-5 Q0,-15 11,-6Z' : 'M-5,-7 L2,-16 L8,-7Z', c);
+    pa(k === 'ros' ? 'M-10,-5 Q0,-15 11,-6Z' : 'M-5,-7 L2,-16 L8,-7Z', c);
     pa('M-15,0 Q-4,-12 9,-9 Q19,-6 20,0 Q19,6 9,8 Q-4,10 -15,0Z', a);
     pa('M-13,1.4 Q-2,3 19,1.6 Q17,6 9,8 Q-4,10 -13,1.4Z', b);
     pa('M4,3 l-6,6 l8,-2Z', c);
     if (k === 'ros') for (const x of [-7, -1, 5]) pa(`M${x},-7 l2,5 l2,-5Z`, '#2c3518');
-    if (k === 'riel' || k === 'raj') for (const x of [-6, 0, 6]) pa(`M${x},-6 q4,5 0,10`, 0, c, 1.1);
-    if (k === 'cat' || k === 'raj') pa('M18,1 q8,-3 10,3 M18,2.6 q5,2 6,7', 0, k === 'raj' ? '#c22a3a' : '#332a24', 1.4);
+    if (k !== 'ros') for (const x of [-6, 0, 6]) pa(`M${x},-6 q4,5 0,10`, 0, c, 1.1);
+    if (k === 'raj') pa('M18,1 q8,-3 10,3 M18,2.6 q5,2 6,7', 0, '#c22a3a', 1.4);
     if (k === 'raj') at(10, -13, () => pa('M-6,3 L-7,-5 L-3,-1 L0,-7 L3,-1 L7,-5 L6,3Z', '#ffc93c', '#b9780a', 0.8), 1);
     el(13, -3, 2.3, 2.3, '#fff');
     el(13.5, -3, 1.2, 1.3, '#160b06');
@@ -1595,19 +1585,6 @@
       pa('M-15,-12 Q-13,-29 0,-29 Q13,-29 15,-12 Q0,-7 -15,-12Z', '#d9482f');
       pa('M3,-7 Q4,-16 10,-16 Q17,-16 17,-7 Q10,-4 3,-7Z', '#e2674a');
       for (const [x, y, r] of [[-7, -18, 2.6], [1, -23, 3], [7, -16, 2.2]]) el(x, y, r, r * 0.8, '#fff');
-    } else if (k === 'nut') at(0, -10, coconut, 0.9);
-    else if (k === 'lotus') {
-      ln([[0, 2], [0, -14]], 3, '#3c8a3a');
-      el(-11, 0, 10, 4, '#57ab4b');
-      at(0, -15, () => {
-        for (let j = -2; j <= 2; j++) el(j * 5, -5 + abs(j) * 2, 4.6, 11, abs(j) === 2 ? '#e0669b' : '#ff9ac0', j * 0.42);
-        el(0, -2, 4, 3.4, '#ffd65c');
-      });
-    } else if (k === 'jar') {
-      at(0, 0, urn, 0.82);
-      el(0, -31, 7.5, 3.4, '#ffc93c');
-      el(-3, -34, 3.6, 2.8, '#ffe27a');
-      el(4, -33, 3.6, 2.8, '#ffd65c');
     } else {
       rr(-19, -18, 38, 20, 3, '#8f5a2d');
       pa('M-19,-17 Q-19,-33 0,-33 Q19,-33 19,-17Z', '#a86b38');
@@ -2043,7 +2020,7 @@
     mates = new Map(), // អ្នកលេងផ្សេងទៀតក្នុងបន្ទប់
     team = () => [P, ...mates.values()];
   // The weapon everybody on this farm holds
-  const held = () => (grid()[6] ? 'rocket' : 'bow');
+  const held = () => (S.land ? 'rocket' : 'bow');
   const skin = (v) => floor(num(v, 0, SK.length - 1));
   // ឈ្មោះតួអង្គដែលកំពុងលេង សម្រាប់ដាក់ក្នុងអត្ថបទ
   const nick = () => SK[P.sk].n,
@@ -2385,21 +2362,10 @@
   /* ---------- របស់ល្អៗនៅឆ្ងាយពីចម្ការ ---------- */
   // v = តម្លៃធៀបគ្នា។ កន្លែងប្ដូររាល់ថ្ងៃ ហើយដូចគ្នាលើគ្រប់ម៉ាស៊ីន ព្រោះគណនាពីលេខថ្ងៃ
   const FIND = {
-      mush: { n: 'ផ្សិតព្រៃ', v: 1 },
-      nut: { n: 'ដូង', v: 1 },
-      lotus: { n: 'ផ្កាឈូក', v: 2 },
-      jar: { n: 'ក្អមមាស', v: 4 },
-      chest: { n: 'ហឹបកំណប់', v: 5 },
+      mush: { n: 'ផ្សិតព្រៃ', v: 3 },
+      chest: { n: 'ហឹបកំណប់', v: 10 },
     },
-    DAILY = ['mush', 'mush', 'mush', 'nut', 'nut', 'nut', 'lotus', 'lotus', 'jar', 'chest'],
-    JARS = [
-      [-470, 1440],
-      [-190, 1350],
-      [-330, 1300],
-      [1370, 372],
-      [1680, 372],
-      [-295, 380],
-    ],
+    DAILY = ['mush', 'mush', 'mush', 'chest'],
     CHESTS = [
       [PIER[2] - 6, PIER[1]],
       [-600, 1720],
@@ -2418,20 +2384,15 @@
     for (let i = 0; i < 5; i++) r();
     const n0 = floor(r() * 1e4),
       from = (L, i) => L[(n0 + i * 7) % L.length],
-      woods = TREES.filter((t) => t.w),
-      palms = TREES.filter((t) => t.k.startsWith('palm'));
+      woods = TREES.filter((t) => t.w);
     found = [];
     DAILY.forEach((k, i) => {
       let x, y;
-      if (k === 'mush' || k === 'nut') {
-        const t = from(k === 'mush' ? woods : palms, i);
+      if (k === 'mush') {
+        const t = from(woods, i);
         x = t.x + (r() > 0.5 ? 1 : -1) * (34 + r() * 16);
         y = t.y + 10 + r() * 16;
-      } else if (k === 'lotus') {
-        const a = r() * 3 + i * 3.1;
-        x = LX + cos(a) * (POOL[1][2] + 24);
-        y = LY + sin(a) * (POOL[1][3] + 22);
-      } else [x, y] = from(k === 'jar' ? JARS : CHESTS, 0);
+      } else [x, y] = from(CHESTS, 0);
       const f = { k, ...block({ x, y }) };
       if (found.some((o) => hypot(o.x - f.x, o.y - f.y) < 34)) block(Object.assign(f, { x: f.x + (f.x < 640 ? 60 : -60), y: f.y + 24 }));
       found.push(f);
@@ -2452,12 +2413,9 @@
   /* ---------- ស្ទូចត្រី ---------- */
   // p = ភាគរយដែលស៊ី · v = តម្លៃធៀបគ្នា · c = ពណ៌ខ្នង ពោះ ព្រុយ
   const FISH = {
-    riel: { n: 'ត្រីរៀល', p: 34, v: 1, c: ['#9fb4c0', '#eef4f6', '#7f95a3'] },
-    cat: { n: 'ត្រីអណ្ដែង', p: 26, v: 2, c: ['#4b4038', '#b9a184', '#332a24'] },
-    ros: { n: 'ត្រីរ៉ស់', p: 17, v: 3, c: ['#4f5b33', '#d8d3a0', '#39431f'] },
-    raj: { n: 'ត្រីរាជ', p: 6, v: 12, c: ['#e0a01c', '#fff0b0', '#c22a3a'] },
-    boot: { n: 'ស្បែកជើងចាស់', p: 8, v: 0 },
-    box: { n: 'ប្រអប់អាថ៌កំបាំង', p: 9, v: 6 },
+    riel: { n: 'ត្រីរៀល', p: 52, v: 1, c: ['#9fb4c0', '#eef4f6', '#7f95a3'] },
+    ros: { n: 'ត្រីរ៉ស់', p: 40, v: 3, c: ['#4f5b33', '#d8d3a0', '#39431f'] },
+    raj: { n: 'ត្រីរាជ', p: 8, v: 12, c: ['#e0a01c', '#fff0b0', '#c22a3a'] },
   };
   // ទឹកដែល h ឈរក្បែរ
   const shore = (h) => POOL.find(([x, y, w, r]) => hypot((h.x - x) / (w + 34), (h.y - y) / (r + 30)) < 1);
@@ -2511,9 +2469,9 @@
       b = round((f.v * (40 + 30 * S.day)) / 10) * 10;
     burst(x, y, ['#8fdcec', '#46b0d8', '#fff'], 14, 130);
     toss(k, x, y, h);
-    if (b) earn(b);
-    say(h.x, h.y - 84, f.n + (b ? ' +' + riel(b) : k === 'boot' ? '!' : ''), k === 'boot' ? '#ffd0d0' : '#ffe27a');
-    sfx(k === 'boot' ? 'no' : k === 'raj' || k === 'box' ? 'trophy' : 'pick');
+    earn(b);
+    say(h.x, h.y - 84, f.n + ' +' + riel(b), '#ffe27a');
+    sfx(k === 'raj' ? 'trophy' : 'pick');
   }
   // ត្រី ឬផល k ហោះពី (x, y) ទៅរក h
   function toss(k, x, y, h) {
@@ -4287,8 +4245,8 @@
   const price = () => round((CROP.rice.s * S.price.rice) / 10) * 10;
   const total = () => S.inv.rice * price();
   // What a size of the land has
-  const about = ([c, r, f, w, d, , g]) =>
-    `${km(c * r)} ឡូត៍ មាន${FN[f]} ឆ្កែយាម ${km(d)} ក្បាល ហើយស្រោចទឹកខ្លួនឯង${['', 'មួយភាគបីនៃដី', 'ពីរភាគបីនៃដី', 'លើដីទាំងអស់'][w]}${g && !grid()[6] ? '។ បានបាហ្សូកាជំនួសស្នា៖ គ្រាប់ផ្ទុះ ត្រូវសត្វទាំងហ្វូងក្នុងពេលតែមួយ' : ''}`;
+  const about = ([c, r, f, w, d]) =>
+    `${km(c * r)} ឡូត៍ មាន${FN[f]} ឆ្កែយាម ${km(d)} ក្បាល ហើយស្រោចទឹកខ្លួនឯង${['', 'មួយភាគបីនៃដី', 'ពីរភាគបីនៃដី', 'លើដីទាំងអស់'][w]}${S.land ? '' : '។ បានបាហ្សូកាជំនួសស្នា៖ គ្រាប់ផ្ទុះ ត្រូវសត្វទាំងហ្វូងក្នុងពេលតែមួយ'}`;
   const inShop = () => mode === 'menu' && box.querySelector('[data-l]');
   function shop() {
     const q = S.price.rice,
@@ -4312,6 +4270,14 @@
     );
     if (n) box.querySelector('[data-l]').focus({ preventScroll: true });
   }
+  // Puts the plots of a field with this many columns in the middle of a land of that size
+  function spread(old, cols, [nc, nr]) {
+    const dx = floor((nc - cols) / 2),
+      dy = floor((nr - old.length / cols) / 2),
+      L = Array.from({ length: nc * nr }, () => ({ c: '', g: 0, w: 0, h: 20 }));
+    old.forEach((q, i) => (L[(floor(i / cols) + dy) * nc + (i % cols) + dx] = q));
+    return L;
+  }
   // Prices and limits are checked again here: two players can press the same button together.
   function buy(h = P) {
     if (visiting) {
@@ -4321,14 +4287,9 @@
     const next = LAND[S.land + 1];
     if (!next || S.money < next[5]) return;
     S.money -= next[5];
-    const [oc, or] = grid(),
-      old = S.plots;
+    const [cols] = grid();
     S.land++;
-    const [nc, nr] = grid(),
-      dx = floor((nc - oc) / 2),
-      dy = floor((nr - or) / 2);
-    S.plots = Array.from({ length: nc * nr }, () => ({ c: '', g: 0, w: 0, h: 20 }));
-    old.forEach((q, i) => (S.plots[(floor(i / oc) + dy) * nc + (i % oc) + dx] = q));
+    S.plots = spread(S.plots, cols, grid());
     S.fhp = [];
     beasts.forEach((a) => (a.tg = -1));
     sync();
@@ -5136,14 +5097,15 @@ ${r.players.map((p) => `<div class="row"><span><i class="dot" style="background:
       localStorage.setItem('psok', JSON.stringify(snap));
     } catch (e) {}
   }
+  // A farm is known by its number of plots. 20 and 35 are not sold any more: those farms get the next bigger land.
+  const columns = (n) => ({ 20: 5, 35: 7 })[n] || (LAND.find(([c, r]) => c * r === n) || [0])[0];
   const good = (s) =>
     s &&
     s.v === 1 &&
     s.day > 0 &&
     s.lives >= 0 &&
-    LAND[s.land] &&
     Array.isArray(s.plots) &&
-    s.plots.length === LAND[s.land][0] * LAND[s.land][1];
+    columns(s.plots.length) > 0;
   // Things the market no longer has, with what each level cost, and crops with the price of the seed and of the fruit.
   // A farm saved while it still owned them gets that money back.
   const GONE = {
@@ -5220,7 +5182,8 @@ ${r.players.map((p) => `<div class="row"><span><i class="dot" style="background:
     int('ease', 0, 3);
     o.nerve = floor(num(s.nerve ?? 0, -6, 24)); // farms from before this was added start at 0
     int('chased', 0, 1e9);
-    o.land = s.land;
+    const size = s.plots.length;
+    o.land = LAND.findIndex(([c, r]) => c * r >= size);
     o.ph = s.ph === 'night' ? 'night' : 'day';
     o.t = num(s.t, 0, s.ph === 'night' ? NIGHT : DAY);
     o.back = refund(s);
@@ -5234,14 +5197,15 @@ ${r.players.map((p) => `<div class="row"><span><i class="dot" style="background:
       // A farm saved before this crop existed has no price for it yet.
       if (s.price && typeof s.price[k] === 'number') o.price[k] = num(s.price[k], 0.1, 10);
     }
-    o.plots = s.plots.map((p) => ({
+    const plots = s.plots.map((p) => ({
       c: p && has(CROP, p.c) ? p.c : '',
       g: num(p && p.g, 0, 1),
       w: num(p && p.w, 0, 99),
       h: num(p && p.h, 0, 20),
     }));
-    // A farm from when the fence was sold on its own gets a whole new one.
-    o.fhp = !('fence' in s) && Array.isArray(s.fhp) ? s.fhp.slice(0, 200).map((h) => num(h, 0, FHP[LAND[o.land][2]])) : [];
+    o.plots = spread(plots, columns(size), LAND[o.land]);
+    // A farm whose land has grown, or from when the fence was sold on its own, gets a whole new one.
+    o.fhp = o.plots.length === size && !('fence' in s) && Array.isArray(s.fhp) ? s.fhp.slice(0, 200).map((h) => num(h, 0, FHP[LAND[o.land][2]])) : [];
     const nt = o.ph === 'night' && s.nt;
     if (nt && typeof nt === 'object') {
       const known = ([k]) => typeof k === 'number' && !!AK[k];
