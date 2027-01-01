@@ -520,14 +520,6 @@ h2,
 #act button.dn {
   transform: translateY(3px);
 }
-/* A fish is on the hook: press now. */
-#bF.bite {
-  background: #ffe27a;
-  color: #7d101d;
-  box-shadow:
-    0 0 0 5px #ffffffc0,
-    0 5px 0 5px #c79a2f;
-}
 /* Tall phones: seeds down the left side, items and weapons down the right. */
 @media (max-width: 640px) and (min-height: 481px), (max-width: 500px) {
   #top {
