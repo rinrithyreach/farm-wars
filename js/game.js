@@ -41,46 +41,40 @@
     NIGHT = 75,
     LONG = 40, // វិនាទីបន្ថែម ពេលមេសត្វនៅក្នុងចម្ការ
     GOAL = 90;
-  // DAY, NIGHT = រយៈពេលជាវិនាទី · GOAL = យប់ចុងក្រោយ ការពារបានគឺឈ្នះ · LAND = ទំហំដី [ជួរឈរ, ជួរដេក, កម្រិតរបង, ប៉ុន្មានភាគបីនៃដីដែលស្រោចទឹកខ្លួនឯង]
+  // DAY, NIGHT = រយៈពេលជាវិនាទី · GOAL = យប់ចុងក្រោយ ការពារបានគឺឈ្នះ · LAND = ទំហំដី [ជួរឈរ, ជួរដេក, កម្រិតរបង, ប៉ុន្មានភាគបីនៃដីដែលស្រោចទឹកខ្លួនឯង, ចំនួនឆ្កែយាម, តម្លៃ]
+  // The fence, the water and the dogs are not sold: they come with the land.
   const LAND = [
-    [4, 3, 1, 0],
-    [5, 4, 1, 1],
-    [6, 4, 2, 1],
-    [7, 5, 2, 2],
-    [8, 6, 3, 2],
-    [10, 7, 3, 3],
+    [4, 3, 1, 0, 0, 0],
+    [5, 4, 1, 1, 1, 10000],
+    [6, 4, 2, 1, 1, 50000],
+    [7, 5, 2, 2, 2, 250000],
+    [8, 6, 3, 2, 3, 1500000],
+    [10, 7, 3, 3, 3, 6000000],
   ];
-  // ដំណាំ៖ n ឈ្មោះ · c ថ្លៃពូជ · s តម្លៃលក់ · g វិនាទីលូតលាស់ · d ថ្ងៃដែលចេញលក់ពូជ
+  // ដំណាំ៖ n ឈ្មោះ · c ថ្លៃពូជ · s តម្លៃលក់ · g វិនាទីលូតលាស់
   const CROP = {
-    rice: { n: 'ស្រូវ', c: 100, s: 450, g: 14, d: 1 },
-    pepper: { n: 'ម្រេចកំពត', c: 4000, s: 7900, g: 80, d: 5 },
+    rice: { n: 'ស្រូវ', c: 200, s: 900, g: 30 },
   };
-  // អាវុធ៖ p តម្លៃ · d កម្លាំង · cd វិនាទីរង់ចាំ · r ចម្ងាយ · arc មុំកាប់ · v ល្បឿនគ្រាប់ · pierce ទម្លុះបានប៉ុន្មានក្បាល · pw របារកម្លាំងក្នុងផ្សារ
+  // អាវុធ៖ p តម្លៃ · d កម្លាំង · cd វិនាទីរង់ចាំ · r ចម្ងាយ · v ល្បឿនគ្រាប់ · pierce ទម្លុះបានប៉ុន្មានក្បាល
+  // Everyone starts with the bow. The bazooka takes its place for the whole farm.
   const WEP = {
-    stick: { n: 'ដំបង', p: 0, d: 1.3, cd: 0.42, r: 54, arc: 1.2, pw: 12, t: 'អាវុធដំបូងរបស់ពូសុខ' },
     bow: {
-      n: 'ស្នា',
-      p: 6000,
       d: 14,
       cd: 0.75,
       r: 430,
       v: 580,
       pierce: 3,
-      pw: 65,
-      t: 'ព្រួញទម្លុះសត្វបាន ៣ ក្បាល',
     },
-    // New ones go last: rooms send a weapon as its place in this list. The shop sorts them by price.
     // boom = កម្លាំងផ្ទុះ ត្រូវសត្វទាំងអស់ក្នុងរង្វង់ BOOM
     rocket: {
       n: 'បាហ្សូកា',
-      p: 600000,
+      p: 300000,
       d: 75,
       cd: 1.2,
       r: 480,
       v: 480,
       boom: 155,
-      pw: 150,
-      t: 'គ្រាប់ផ្ទុះ ត្រូវសត្វទាំងហ្វូងក្នុងពេលតែមួយ',
+      t: 'ជំនួសស្នា៖ គ្រាប់ផ្ទុះ ត្រូវសត្វទាំងហ្វូងក្នុងពេលតែមួយ',
     },
   };
   const BOOM = 110;
@@ -122,23 +116,6 @@
   const HERD = 15; // ដំរីមួយក្បាលថែម រាល់ប៉ុណ្ណេះយប់
   const FHP = [0, 20, 70, 220];
   const FN = ['', 'របងឬស្សី', 'របងឈើ', 'កំពែងថ្មបាយក្រៀម'];
-  // របស់ចម្ការ៖ max ចំនួនច្រើនបំផុត · n ឈ្មោះ · t ពណ៌នា · p តម្លៃតាមកម្រិត
-  // The fence and the sprinklers are not sold: they come with the land.
-  const FARM = [
-    {
-      id: 'land',
-      max: LAND.length - 1,
-      n: 'ពង្រីកដី',
-      t: (l) => {
-        if (!LAND[l + 1]) return 'ដីធំបំផុតហើយ';
-        const [c, r, f, w] = LAND[l + 1];
-        return `${km(c * r)} ឡូត៍ មាន${FN[f]} ហើយស្រោចទឹកខ្លួនឯង${['', 'មួយភាគបីនៃដី', 'ពីរភាគបីនៃដី', 'លើដីទាំងអស់'][w]}`;
-      },
-      p: (l) => [15000, 90000, 500000, 5000000, 15000000][l],
-    },
-    { id: 'dog', max: 3, n: 'ឆ្កែយាម', t: () => 'ដេញខាំសត្វដោយខ្លួនឯង', p: (l) => [18000, 90000, 500000][l] },
-  ];
-
   // ទិន្នន័យពេលចាប់ផ្ដើមហ្គេមថ្មី (លុយ ជីវិត ឈាម ...)
   const fresh = () => ({
     v: 1,
@@ -148,15 +125,12 @@
     money: 5000,
     lives: 3,
     hp: 100,
-    seed: 'rice',
-    wep: 'stick',
-    own: ['stick'],
+    own: ['bow'],
     inv: Object.fromEntries(Object.keys(CROP).map((k) => [k, 0])),
     price: Object.fromEntries(Object.keys(CROP).map((k) => [k, 1])),
     land: 0,
     plots: Array.from({ length: 12 }, () => ({ c: '', g: 0, w: 0, h: 20 })),
     fhp: [],
-    dog: 0,
     tro: 0, // ពាន៖ មួយប៊ីតសម្រាប់មេសត្វនីមួយៗក្នុង LAIR
     dug: 0, // របស់ដែលរើសហើយថ្ងៃនេះ៖ មួយប៊ីតសម្រាប់របស់នីមួយៗក្នុង DAILY
     skin: 0,
@@ -165,6 +139,7 @@
     nerve: 0, // សត្វហ៊ានប៉ុណ្ណា ដល់ ២០ · តិចជាង ០ = ចំនួនយប់ស្ងប់ក្រោយសន្លប់ (bold)
     chased: 0,
     earned: 0,
+    past: 0, // the part of it that animals do not count: money from when the market sold more
   });
   let S = fresh(),
     mode = 'title',
@@ -220,24 +195,7 @@
   const shade = (rx, ry = rx * 0.32) => el(0, 0, rx, ry, '#12300f44');
 
   function weapon(k) {
-    if (k === 'stick') {
-      ln(
-        [
-          [-6, 0],
-          [32, 0],
-        ],
-        5.5,
-        '#6b3f1e',
-      );
-      ln(
-        [
-          [-5, -1],
-          [30, -1.4],
-        ],
-        1.6,
-        '#a8713c',
-      );
-    } else if (k === 'rod') {
+    if (k === 'rod') {
       pa('M-10,1.4 L54,-1.4 L54,-0.4 L-10,4Z', '#c99a2e');
       pa('M-10,1.4 L54,-1.4 L54,-1 L-10,2.4Z', '#f0d27a');
       for (const x of [4, 16, 28, 40]) rr(x, 1.8 - x * 0.05 - 1.9, 1.8, 3.6, 0.8, '#8a5a30');
@@ -1233,29 +1191,15 @@
     at(k === 'kboar' ? -2 : 0, -18, () => animal(k, 0.4, 0), 40 / AW[k]);
   }
   const AW = { rat: 44, bird: 36, monkey: 52, boar: 66, buff: 98, eleph: 140, dog: 48, rabbit: 46, bat: 62, snake: 76, croc: 134, tiger: 88, deer: 96, porc: 76, wolf: 80, locust: 40, bear: 108, rhino: 146, kboar: 172, kmonk: 184, yeak: 204, naga: 190 };
-  function fruit(k) {
-    if (k === 'rice') {
-      [-9, -3, 3, 9].forEach((x, i) => {
-        pa(`M${x},16 Q${x},-2 ${x + (i - 1.5) * 7},-14`, 0, '#c99a2e', 2.4);
-        for (let j = 0; j < 5; j++)
-          el(
-            x + (i - 1.5) * (2.5 + j * 1.3),
-            -1 - j * 3.4,
-            2.5,
-            3.6,
-            j % 2 ? '#ffd65c' : '#eeb52f',
-            (i - 1.5) * 0.3,
-          );
-      });
-      rr(-11, 6, 22, 5, 2, '#b51f2e');
-    } else {
-      pa('M0,-18 Q3,0 -1,16', 0, '#3f7a2c', 2.4);
-      for (let i = 0; i < 12; i++)
-        el((i % 2 ? 5 : -5) * (1 - i * 0.03), -13 + i * 2.6, 3.8, 3.8, i % 3 ? '#c22a3a' : '#5aa53a');
-      pa('M0,-16 Q14,-24 18,-12 Q8,-8 0,-16Z', '#4c9a35');
-    }
+  function fruit() {
+    [-9, -3, 3, 9].forEach((x, i) => {
+      pa(`M${x},16 Q${x},-2 ${x + (i - 1.5) * 7},-14`, 0, '#c99a2e', 2.4);
+      for (let j = 0; j < 5; j++)
+        el(x + (i - 1.5) * (2.5 + j * 1.3), -1 - j * 3.4, 2.5, 3.6, j % 2 ? '#ffd65c' : '#eeb52f', (i - 1.5) * 0.3);
+    });
+    rr(-11, 6, 22, 5, 2, '#b51f2e');
   }
-  function crop(k, p, t, ripe, sd) {
+  function crop(p, t, ripe, sd) {
     const w = sin(t * 1.7 + sd) * (ripe ? 1.6 : 1);
     X.save();
     X.transform(1, 0, -w * 0.022, 1, 0, 0);
@@ -1270,7 +1214,7 @@
       );
       el(-4, -8, 4.6, 2.4, '#7cc653', 0.5);
       el(4, -9, 4.6, 2.4, '#5cae3e', -0.5);
-    } else if (k === 'rice') {
+    } else {
       const h = 14 + p * 24,
         [c, d] = [ripe ? '#d9b13a' : p > 0.7 ? '#9dbb3d' : '#57ad3b', ripe ? '#a97f1d' : '#3c8a30'];
       for (let i = -3; i <= 3; i++)
@@ -1286,23 +1230,6 @@
           X.stroke();
           if (ripe) el(x + i * 2.4 + 5.4, -l + 4, 2.6, 5.4, '#ffd65c', -0.5);
         });
-    } else {
-      ln(
-        [
-          [0, 3],
-          [0, -18 - p * 34],
-        ],
-        5,
-        '#8a5a30',
-      );
-      const n = round(p * 13);
-      for (let i = 0; i < n; i++) {
-        const y = -i * 3.8 - 3,
-          q = i % 2 ? 1 : -1;
-        el(q * 8, y, 8, 5.4, i % 3 ? '#3f8a34' : '#66b34a', q * 0.5);
-      }
-      if (p > 0.7)
-        for (let i = 0; i < 7; i++) el(i % 2 ? 7 : -7, -9 - i * 6, 3, 4.6, ripe ? '#c22a3a' : '#8ed06a');
     }
     X.restore();
   }
@@ -1464,13 +1391,9 @@
         1.4,
         '#6b3f1e',
       );
-    [
-      ['rice', -44],
-      ['pepper', 0],
-      ['rice', 42],
-    ].forEach(([k, x]) => {
-      at(x, -55, () => fruit(k), 0.72);
-      at(x + 9, -51, () => fruit(k), 0.6);
+    [-44, 0, 42].forEach((x) => {
+      at(x, -55, fruit, 0.72);
+      at(x + 9, -51, fruit, 0.6);
       pa(`M${x - 14},-50 L${x + 18},-50 L${x + 14},-40 L${x - 10},-40Z`, '#d9a95c');
     });
     for (let i = 0; i < 8; i++) {
@@ -2103,7 +2026,7 @@
     lg = LC.getContext('2d');
 
   /* ---------- ពិភពហ្គេម ---------- */
-  // ពូសុខម្នាក់៖ hp ឈាម · wep អាវុធកាន់ · seed ពូជដែលរើស · down វិនាទីសន្លប់ · id លេខក្នុងបន្ទប់ (០ ពេលលេងម្នាក់ឯង) · sk តួអង្គ
+  // ពូសុខម្នាក់៖ hp ឈាម · down វិនាទីសន្លប់ · id លេខក្នុងបន្ទប់ (០ ពេលលេងម្នាក់ឯង) · sk តួអង្គ
   const hero = (id = 0) => ({
     id,
     x: FX,
@@ -2116,8 +2039,6 @@
     hurt: 0,
     ac: 0,
     hp: 100,
-    wep: 'stick',
-    seed: 'rice',
     down: 0,
     sk: 0,
     fish: 0, // កំពុងស្ទូចត្រី៖ { t វិនាទីមុនត្រីស៊ី, b វិនាទីដែលនៅទាញទាន់ } ឬ ១ សម្រាប់មិត្ត
@@ -2125,6 +2046,8 @@
   const P = hero(), // អ្នកលេងនៅលើម៉ាស៊ីននេះ
     mates = new Map(), // អ្នកលេងផ្សេងទៀតក្នុងបន្ទប់
     team = () => [P, ...mates.values()];
+  // The weapon everybody on this farm holds
+  const held = () => (S.own.includes('rocket') ? 'rocket' : 'bow');
   const skin = (v) => floor(num(v, 0, SK.length - 1));
   // ឈ្មោះតួអង្គដែលកំពុងលេង សម្រាប់ដាក់ក្នុងអត្ថបទ
   const nick = () => SK[P.sk].n,
@@ -2215,9 +2138,9 @@
     geo();
     const n = FE.length;
     if (S.fhp.length !== n) S.fhp = Array(n).fill(FHP[wall()]);
-    while (dogs.length < S.dog)
+    while (dogs.length < grid()[4])
       dogs.push({ x: FX - 120 + dogs.length * 70, y: FE.r[3] + 36, d: 1, cd: 0, mv: 0 });
-    dogs.length = S.dog;
+    dogs.length = grid()[4];
   }
   const say = (x, y, s, c = '#fff') => {
     texts.push({ x, y, s, c, l: 1.1 });
@@ -2270,7 +2193,7 @@
   // Every morning they get one step bolder, as far as the farm is rich for its day, but only after a night held in
   // good health. A close night sets them back and a lost one gives six calm nights, so it never gets hopeless.
   function dare(low) {
-    const rich = S.earned / (52000 * (1 + 0.5 * mates.size) * S.day ** 1.5),
+    const rich = (S.earned - S.past) / (44000 * (1 + 0.5 * mates.size) * S.day ** 1.2),
       top = cl(floor(((rich - 1) / 0.6) * 10), 0, 20);
     S.nerve = cl(S.nerve + (low >= 80 ? 1 : low < 60 ? -3 : 0), min(0, S.nerve), top);
   }
@@ -2372,7 +2295,6 @@
     banner(`យប់ទី ${km(S.day)}៖ សត្វមកហើយ!`);
     sfx('night');
     if (S.tut < 5) S.tut = 5;
-    bars();
   }
   function dawn(faint) {
     const n = S.day;
@@ -2400,7 +2322,6 @@
       h.down = 0;
     }
     sfx('dawn');
-    bars();
     save();
     if (S.lives <= 0) {
       tell('o');
@@ -2893,7 +2814,6 @@
     flash(a.x, a.y - 40, 120);
     say(a.x, a.y - 130, 'ពានមាស!', '#ffe27a');
     sfx('trophy');
-    bars();
   }
   function hit(a, d, an, foe) {
     if (a.out) return;
@@ -2926,8 +2846,8 @@
   };
   // តម្រង់ទៅសត្វជិតបំផុត បើគ្មានប្រើមុំ a
   const aimAt = (P, a) => {
-    const w = WEP[P.wep],
-      n = nearest(P.x, P.y, w.v ? w.r : w.r + 26);
+    const w = WEP[held()],
+      n = nearest(P.x, P.y, w.r);
     return n ? atan2(n.y - ANI[n.k].r * 0.5 - n.z * 0.8 - (P.y - 22), n.x - P.x) : a;
   };
   function attack(P) {
@@ -2938,52 +2858,37 @@
     else if (P.mv) a = P.face;
     a = aimAt(P, a);
     swing(P, a);
-    if (visiting) Net.send({ k: 'a', a, x: round(P.x), y: round(P.y), w: P.wep });
-    else if (!WEP[P.wep].v) strike(P, a);
+    if (visiting) Net.send({ k: 'a', a, x: round(P.x), y: round(P.y) });
   }
   // The visible part of an attack. Guests replay it from a single event.
   // ពាននីមួយៗ៖ អាវុធខ្លាំងជាងមុន ៥%
   const cups = () => LAIR.filter((k, i) => (S.tro >> i) & 1);
   const keen = () => 1 + cups().length * 0.05;
   function swing(P, a) {
-    const w = WEP[P.wep],
+    const k = held(),
+      w = WEP[k],
       ev = EV;
-    emit('a', P.id, round(P.x), round(P.y), a, P.wep);
+    emit('a', P.id, round(P.x), round(P.y), a);
     EV = null;
     P.cd = w.cd;
     P.sw = 1;
     P.aim = a;
     P.d = cos(a) >= 0 ? 1 : -1;
-    if (w.v) {
-      shots.push({
-        x: P.x + cos(a) * 30,
-        y: P.y - 24 + sin(a) * 26,
-        vx: cos(a) * w.v,
-        vy: sin(a) * w.v,
-        d: w.d * keen(),
-        boom: (w.boom || 0) * keen(),
-        l: w.r / w.v,
-        k: P.wep,
-        n: w.pierce || 1,
-        h: [],
-        o: P,
-      });
-      sfx(P.wep);
-    } else sfx('swing');
+    shots.push({
+      x: P.x + cos(a) * 30,
+      y: P.y - 24 + sin(a) * 26,
+      vx: cos(a) * w.v,
+      vy: sin(a) * w.v,
+      d: w.d * keen(),
+      boom: (w.boom || 0) * keen(),
+      l: w.r / w.v,
+      k,
+      n: w.pierce || 1,
+      h: [],
+      o: P,
+    });
+    sfx(k);
     EV = ev;
-  }
-  function strike(P, a) {
-    const w = WEP[P.wep];
-    for (const b of beasts) {
-      if (b.out) continue;
-      const r = ANI[b.k].r,
-        dx = b.x - P.x,
-        dy = b.y - r * 0.4 - (P.y - 14),
-        d = hypot(dx, dy) - r;
-      let q = abs(atan2(dy, dx) - a);
-      if (q > PI) q = 2 * PI - q;
-      if (d < w.r && (q < w.arc || d < 6)) hit(b, w.d * keen(), atan2(dy, dx), P);
-    }
   }
   const nearShop = () => hypot(P.x - MX, P.y - 350) < 92;
   function ctx() {
@@ -3011,17 +2916,17 @@
     const k = ctx();
     if (k === 'shop') {
       F.f = 0;
-      return shop('sell');
+      return shop();
     }
     if (k === 'fish') return angle();
     const i = under(P.x, P.y);
     if (i < 0 || P.ac > 0) return;
     if (k !== 'plant' && k !== 'water') return;
-    const ok = work(i, k, P.seed);
+    const ok = work(i, k);
     P.ac = ok ? 0.13 : 0.6;
     if (visiting && ok) {
       keep[i] = clock + 3;
-      Net.send({ k: 'f', i, d: k, s: P.seed });
+      Net.send({ k: 'f', i, d: k });
     }
   }
   // A quick tap can begin and end between two frames: P.tap remembers it, so it always counts.
@@ -3031,24 +2936,17 @@
     P.tap = 0;
   }
   // ដាំ ឬស្រោចទឹកឡូត៍ i
-  function work(i, k, seed) {
+  function work(i, k) {
     const p = S.plots[i],
       [x, y] = pxy(i);
     if (k === 'plant') {
-      const c = CROP[seed];
-      if (S.money < c.c) {
-        if (seed === 'rice') {
-          say(x, y - 30, 'អ្នកជិតខាងឲ្យពូជ');
-        } else {
-          say(x, y - 30, 'លុយមិនគ្រប់', '#ffd0d0');
-          sfx('no');
-          return false;
-        }
-      } else {
-        S.money -= c.c;
-        say(x, y - 30, '−' + riel(c.c), '#ffd0d0');
+      const c = CROP.rice.c;
+      if (S.money < c) say(x, y - 30, 'អ្នកជិតខាងឲ្យពូជ');
+      else {
+        S.money -= c;
+        say(x, y - 30, '−' + riel(c), '#ffd0d0');
       }
-      p.c = seed;
+      p.c = 'rice';
       p.g = 0;
       p.w = 0;
       p.h = 20;
@@ -3368,7 +3266,7 @@
     P.cd -= dt;
     P.ac -= dt;
     P.hurt -= dt;
-    P.sw = max(0, P.sw - dt / (WEP[P.wep].cd * 0.8));
+    P.sw = max(0, P.sw - dt / (WEP[held()].cd * 0.8));
     if (P.tx != null) {
       const q = hypot(P.tx - P.x, P.ty - P.y) > 300 ? 1 : min(1, dt * 14);
       P.x += (P.tx - P.x) * q;
@@ -3629,7 +3527,7 @@
       if (!p.c) return;
       const [x, y] = pxy(i);
       add(y + 12, () => {
-        at(x, y + 13, () => crop(p.c, p.g, t, p.g >= 1, i * 1.3));
+        at(x, y + 13, () => crop(p.g, t, p.g >= 1, i * 1.3));
         if (p.h < 19.5) rr(x - 18, y + 20, (36 * p.h) / 20, 4, 2, '#e23b3b');
         if (p.g >= 1) {
           const q = sin(t * 4 + i) * 2;
@@ -3711,7 +3609,7 @@
           animal(a.k, a.age, a.mv);
           if ((a.ang > 0 || A.hunt) && !a.out)
             at(A.r, -A.r * 2.1, () => pa('M-5,-5 L5,5 M5,-5 L-5,5 M0,-7 L0,7', 0, '#e23b3b', 2.6));
-          if (a.got) at(2, A.fly ? 16 : -54, () => fruit(a.got), 0.7);
+          if (a.got) at(2, A.fly ? 16 : -54, fruit, 0.7);
           X.restore();
           if (a.diz)
             for (let i = 0; i < 3; i++) {
@@ -3737,30 +3635,15 @@
             return;
           }
           if (P.hurt > 0 && floor(t * 18) % 2) X.globalAlpha = 0.4;
-          const w = WEP[P.wep];
           let a = 0.3,
             wr = -1.05;
-          const la = P.d > 0 ? P.aim : PI - P.aim,
-            far = w.v;
-          if (P.sw > 0 || P.cd > -0.35)
-            ((wr = 0), (a = far ? atan2(sin(la), cos(la)) : atan2(sin(la), cos(la)) - 1.7 * P.sw + 0.7));
-          if (far && P.sw > 0) a -= P.sw * 0.18;
+          const la = P.d > 0 ? P.aim : PI - P.aim;
+          if (P.sw > 0 || P.cd > -0.35) [a, wr] = [atan2(sin(la), cos(la)), 0];
+          if (P.sw > 0) a -= P.sw * 0.18;
           const rod = P.fish && P.sw <= 0;
           if (rod) [a, wr] = [-0.1, P.fish.b > 0 ? -0.42 + sin(t * 30) * 0.07 : -0.55];
           X.scale(P.d * 1.06, 1.06);
-          farmer(t, P.mv, rod ? 'rod' : P.wep, a, 0, wr, KR[max(0, P.id - 1) % 4], P.sk);
-          if (!far && P.sw > 0.25) {
-            X.save();
-            X.translate(8, -29);
-            X.rotate(a);
-            X.beginPath();
-            X.arc(0, 0, w.r * 0.86, -1.1 * P.sw, 0.12);
-            X.lineWidth = 9 * P.sw;
-            X.strokeStyle = '#ffffffb0';
-            X.lineCap = 'round';
-            X.stroke();
-            X.restore();
-          }
+          farmer(t, P.mv, rod ? 'rod' : held(), a, 0, wr, KR[max(0, P.id - 1) % 4], P.sk);
         }),
       );
     Q.sort((a, b) => a.y - b.y);
@@ -3772,7 +3655,7 @@
       if (!h) continue;
       const x = q.x + (h.x - q.x) * k,
         y = q.y + (h.y - 34 - q.y) * k - sin(k * PI) * (FISH[q.k] ? 74 : 34);
-      at(x, y, () => (FISH[q.k] ? catchOf(q.k) : fruit(q.k)), (FISH[q.k] ? 1.25 : 0.72) * (1 - k * 0.3), undefined, FISH[q.k] ? sin(t * 22) * 0.4 : k * 5);
+      at(x, y, () => (FISH[q.k] ? catchOf(q.k) : fruit()), (FISH[q.k] ? 1.25 : 0.72) * (1 - k * 0.3), undefined, FISH[q.k] ? sin(t * 22) * 0.4 : k * 5);
     }
     for (const s of shots)
       at(
@@ -4085,7 +3968,7 @@
       fy,
       () => {
         shade(20);
-        farmer(t, 0, 'stick', 0.15, 1, -1.15 + sin(t * 2) * 0.05, KR[0], P.sk);
+        farmer(t, 0, 'bow', 0.15, 1, -1.15 + sin(t * 2) * 0.05, KR[0], P.sk);
       },
       fs,
     );
@@ -4142,7 +4025,7 @@
     s.start();
   };
   const SF = {
-    swing: () => noise(0.12, 0.1, 2400),
+
     hit: () => {
       tone(210, 0.09, 'square', 0.05, 120);
       noise(0.05, 0.08);
@@ -4266,10 +4149,10 @@
     const who = SK.findIndex((q) => q.i === k);
     // មកុដអប្សរាខ្ពស់ជាងគេ
     if (who >= 0) at(-1, k === 'apsara' ? 43 : 41, () => farmer(0, 0, '', 1.35, 1, 0, KR[0], who), k === 'apsara' ? 0.93 : 0.98);
-    else if (CROP[k]) at(0, 2, () => fruit(k), 1.05);
+    else if (CROP[k]) at(0, 2, fruit, 1.05);
     else if (WEP[k]) {
       const q = { bow: 0.92, rocket: 0.62 }[k] || 1,
-        o = { bow: 13, stick: 13, rocket: 14 }[k];
+        o = { bow: 13, rocket: 14 }[k];
       at(-o * 0.7 * q, o * 0.7 * q, () => weapon(k), q, q, -PI / 4);
     } else if (k === 'water') pa('M0,-18 Q16,2 10,11 Q0,22 -10,11 Q-16,2 0,-18Z', '#36a3cf');
     else if (k === 'plant') {
@@ -4292,8 +4175,8 @@
     } else if (k === 'land') {
       rr(-19, -15, 38, 32, 6, '#94602f');
       [-9, 1, 11].forEach((y) => rr(-15, y - 2, 30, 5, 2, '#6b4326'));
-      at(-8, 0, () => crop('rice', 0.5, 0, 0, 0), 0.5);
-      at(9, 8, () => crop('rice', 0.5, 0, 0, 0), 0.5);
+      at(-8, 0, () => crop(0.5, 0, 0, 0), 0.5);
+      at(9, 8, () => crop(0.5, 0, 0, 0), 0.5);
     } else if (AW[k]) {
       const q = 44 / AW[k];
       at(k === 'buff' || k === 'boar' ? -2 : -1, k === 'bird' || k === 'bat' ? 4 : 18, () => animal(k, 0.4, 0), q);
@@ -4302,40 +4185,11 @@
   }
   const icons = (r) => r.querySelectorAll('canvas[data-i]').forEach((c) => icon(c, c.dataset.i));
   const cv = (k) => `<canvas width="96" height="96" data-i="${k}"></canvas>`;
-  // របារ៖ អាវុធ និងពូជដែលមាន តាមលំដាប់តម្លៃ
-  const arms = () => WK.filter((k) => S.own.includes(k)),
-    seeds = () => CK.filter((k) => CROP[k].d <= S.day);
-  function bars() {
-    $('seeds').innerHTML = seeds()
-      .map(
-        (k) =>
-          `<button data-s="${k}" aria-pressed="${k === P.seed}" title="ពូជ${CROP[k].n} ${riel(CROP[k].c)}" aria-label="ពូជ${CROP[k].n}">${cv(k)}</button>`,
-      )
-      .join('');
-    $('weps').innerHTML = arms()
-      .map(
-        (k, i) =>
-          `<button data-w="${k}" aria-pressed="${k === P.wep}" title="${WEP[k].n}" aria-label="${WEP[k].n}">${cv(k)}${touch ? '' : `<span>${km(i + 1)}</span>`}</button>`,
-      )
-      .join('');
-    icons($('bars'));
-    // On phones the seeds and the weapons scroll: keep the one in hand in sight.
-    for (const L of [$('seeds'), $('weps')]) {
-      const b = L.querySelector('[aria-pressed=true]');
-      if (!b) continue;
-      const a = L.getBoundingClientRect(),
-        q = b.getBoundingClientRect();
-      if (q.top < a.top || q.bottom > a.bottom) L.scrollTop += q.top - a.top - 30;
-      if (q.left < a.left || q.right > a.right) L.scrollLeft += q.left - a.left - 30;
-    }
-    icon($('bA').firstChild, P.wep);
-    $('bA').lastChild.textContent = WEP[P.wep].v ? 'បាញ់' : 'វាយ';
-  }
   const TUT = [
     'ដើរទៅលើដី រួចចុច «ដាំ» ឲ្យបាន ៤ ឡូត៍',
     'ចុច «ស្រោចទឹក» ដើម្បីឲ្យដំណាំលូតលាស់លឿនទ្វេដង',
     'ពេលផលទុំ ដើរកាត់ពីលើដើម្បីប្រមូល',
-    'បើក «ផ្សារ» ដើម្បីលក់ផល ហើយទិញអាវុធ ឬពង្រីកដី',
+    'បើក «ផ្សារ» ដើម្បីលក់ផល ហើយសន្សំលុយពង្រីកដី',
     'ដាំបន្តសិន រួចចុច «ចូលយប់ឥឡូវ» ពេលត្រៀមរួច',
     'ចុចប៊ូតុងក្រហម ដើម្បីដេញសត្វចេញពីចម្ការ',
   ];
@@ -4387,7 +4241,7 @@
           S.lives,
         );
     }
-    const n = Object.values(S.inv).reduce((a, b) => a + b, 0);
+    const n = S.inv.rice;
     $('bag').hidden = !n;
     set('bag', km(n));
     const h =
@@ -4397,10 +4251,11 @@
     let a = ctx();
     const i = a || 'plant',
       pull = P.fish ? (P.fish.b > 0 ? 'ទាញ!' : 'រង់ចាំ') : 'ស្ទូចត្រី',
-      key = a + P.seed + pull;
+      key = a + held() + pull;
     if (key !== lastA) {
       lastA = key;
-      icon($('bF').firstChild, i === 'plant' ? P.seed : i === 'pick' ? S.plots[under(P.x, P.y)].c : i);
+      icon($('bF').firstChild, i === 'plant' || i === 'pick' ? 'rice' : i);
+      icon($('bA').firstChild, held());
       $('bF').lastChild.textContent = { plant: 'ដាំ', water: 'ស្រោចទឹក', shop: 'ចូលផ្សារ', pick: 'ប្រមូល', fish: pull }[i];
       $('bF').classList.toggle('off', !a);
       $('bF').classList.toggle('bite', a === 'fish' && P.fish && P.fish.b > 0);
@@ -4408,7 +4263,6 @@
   }
 
   /* ---------- ផ្ទាំងផ្សារ និងរបាយការណ៍ ---------- */
-  let tab = 'sell';
   const box = $('box');
   let stale = 0; // ដកឃ្លានៅចុចជាប់តាំងពីពេលវាយ មិនត្រូវចុចប៊ូតុងក្នុងផ្ទាំងទេ
   const open = (html, cls = '') => {
@@ -4432,49 +4286,41 @@
     mode = 'play';
     save();
   };
-  const price = (k) => round((CROP[k].s * S.price[k]) / 10) * 10;
-  const total = () => Object.keys(CROP).reduce((s, k) => s + S.inv[k] * price(k), 0);
+  const price = () => round((CROP.rice.s * S.price.rice) / 10) * 10;
+  const total = () => S.inv.rice * price();
   const buyB = (id, p, off) =>
     `<button class="btn" data-b="${id}" ${off || S.money < p ? 'disabled' : ''}>${off || riel(p)}</button>`;
-  function shop(t) {
-    tab = t || tab;
-    const keep = box.querySelector('#in') && mode === 'menu' ? box.querySelector('#in').scrollTop : 0;
-    let h = '';
-    if (tab === 'sell') {
-      const L = Object.keys(CROP).filter((k) => CROP[k].d <= S.day || S.inv[k]);
-      h = L.map((k) => {
-        const q = S.price[k],
-          n = S.inv[k];
-        return `<div class="it">${cv(k)}<div><b>${CROP[k].n} × ${km(n)}</b><p>តម្លៃថ្ងៃនេះ ${riel(price(k))} <span class="${q >= 1 ? 'up' : 'dn2'}">${q > 1 ? '▲ ឡើងថ្លៃ' : q < 1 ? '▼ ចុះថ្លៃ' : ''}</span></p></div><button class="btn" data-l="${k}" ${n ? '' : 'disabled'}>${n ? riel(n * price(k)) : 'គ្មានផល'}</button></div>`;
-      }).join('');
-    } else if (tab === 'wep')
-      h = Object.entries(WEP)
-        .sort((a, b) => a[1].p - b[1].p)
-        .map(
-          ([k, w]) =>
-            `<div class="it">${cv(k)}<div><b>${w.n}</b><p>${named(w.t)}</p><span class="pw" role="img" aria-label="កម្លាំង ${km(round(w.pw / 1.5))} ភាគរយ"><i style="width:${round(w.pw / 1.5)}%"></i></span></div>${S.own.includes(k) ? `<button class="btn w" data-e="${k}" ${P.wep === k ? 'disabled' : ''}>${P.wep === k ? 'កំពុងកាន់' : 'កាន់'}</button>` : buyB(k, w.p)}</div>`,
-        )
-        .join('');
-    else
-      h = FARM.map((d) => {
-        const l = S[d.id],
-          mx = l >= d.max;
-        return `<div class="it">${cv(d.id)}<div><b>${d.n} <span style="color:#6a4a4c">${km(l)}/${km(d.max)}</span></b><p>${named(d.t(l))}</p></div>${buyB(d.id, mx ? 0 : d.p(l), mx ? 'ពេញហើយ' : '')}</div>`;
-      }).join('');
-    const T = [
-      ['sell', 'លក់ផល'],
-      ['wep', 'អាវុធ'],
-      ['farm', 'ចម្ការ'],
-    ];
-    open(
-      `<header class="krama"><h2 id="bt">ផ្សារភូមិ</h2><span class="chip">${riel(S.money)}</span></header><div id="tabs" role="tablist">${T.map(([k, n]) => `<button role="tab" data-t="${k}" aria-selected="${k === tab}">${n}</button>`).join('')}</div><div id="in">${h}</div><footer>${tab === 'sell' ? `<button class="btn" data-l="all" ${total() ? '' : 'disabled'}>លក់ទាំងអស់ ${total() ? riel(total()) : ''}</button>` : ''}<button class="btn w" data-x>ត្រឡប់ទៅចម្ការ</button></footer>`,
+  // What a size of the land has
+  const about = ([c, r, f, w, d]) =>
+    `${km(c * r)} ឡូត៍ មាន${FN[f]} ឆ្កែយាម ${km(d)} ក្បាល ហើយស្រោចទឹកខ្លួនឯង${['', 'មួយភាគបីនៃដី', 'ពីរភាគបីនៃដី', 'លើដីទាំងអស់'][w]}`;
+  const inShop = () => mode === 'menu' && box.querySelector('[data-l]');
+  function shop() {
+    const q = S.price.rice,
+      n = S.inv.rice,
+      row = (i, b, p, btn) => `<div class="it">${cv(i)}<div><b>${b}</b><p>${p}</p></div>${btn}</div>`;
+    const rice = row(
+      'rice',
+      `${CROP.rice.n} × ${km(n)}`,
+      `តម្លៃថ្ងៃនេះ ${riel(price())} <span class="${q >= 1 ? 'up' : 'dn2'}">${q > 1 ? '▲ ឡើងថ្លៃ' : q < 1 ? '▼ ចុះថ្លៃ' : ''}</span>`,
+      `<button class="btn" data-l ${n ? '' : 'disabled'}>${n ? 'លក់ ' + riel(total()) : 'គ្មានផល'}</button>`,
     );
-    box.querySelector('#in').scrollTop = keep;
+    const next = LAND[S.land + 1];
+    const land = row(
+      'land',
+      `ពង្រីកដី <span style="color:#6a4a4c">${km(S.land)}/${km(LAND.length - 1)}</span>`,
+      next ? about(next) : 'ដីធំបំផុតហើយ',
+      next ? buyB('land', next[5]) : buyB('land', 0, 'ពេញហើយ'),
+    );
+    const { n: name, t, p } = WEP.rocket;
+    const gun = row('rocket', name, t, buyB('rocket', p, S.own.includes('rocket') && 'មានហើយ'));
+    open(
+      `<header class="krama"><h2 id="bt">ផ្សារភូមិ</h2><span class="chip">${riel(S.money)}</span></header><div id="in">${rice + land + gun}</div><footer><button class="btn w" data-x>ត្រឡប់ទៅចម្ការ</button></footer>`,
+    );
+    if (n) box.querySelector('[data-l]').focus({ preventScroll: true });
   }
   // Prices and limits are checked again here: two players can press the same button together.
   function buy(id, h = P) {
     if (visiting) {
-      if (has(WEP, id)) want = id;
       sfx('buy');
       return Net.send({ k: 'b', id });
     }
@@ -4483,46 +4329,35 @@
       if (S.money < w.p || S.own.includes(id)) return;
       S.money -= w.p;
       S.own.push(id);
-      h.wep = id;
     } else {
-      const d = FARM.find((d) => d.id === id),
-        l = S[id] || 0;
-      if (!d || l >= d.max) return;
-      const p = d.p(l);
-      if (S.money < p) return;
+      const p = id === 'land' && LAND[S.land + 1] ? LAND[S.land + 1][5] : 0;
+      if (!p || S.money < p) return;
       S.money -= p;
-      if (id === 'land') {
-        const [oc, or] = grid(),
-          old = S.plots;
-        S.land++;
-        const [nc, nr] = grid(),
-          dx = floor((nc - oc) / 2),
-          dy = floor((nr - or) / 2);
-        S.plots = Array.from({ length: nc * nr }, () => ({ c: '', g: 0, w: 0, h: 20 }));
-        old.forEach((q, i) => (S.plots[(floor(i / oc) + dy) * nc + (i % oc) + dx] = q));
-        S.fhp = [];
-        beasts.forEach((a) => (a.tg = -1));
-      } else S[id]++;
+      const [oc, or] = grid(),
+        old = S.plots;
+      S.land++;
+      const [nc, nr] = grid(),
+        dx = floor((nc - oc) / 2),
+        dy = floor((nr - or) / 2);
+      S.plots = Array.from({ length: nc * nr }, () => ({ c: '', g: 0, w: 0, h: 20 }));
+      old.forEach((q, i) => (S.plots[(floor(i / oc) + dy) * nc + (i % oc) + dx] = q));
+      S.fhp = [];
+      beasts.forEach((a) => (a.tg = -1));
       sync();
     }
-    if (S.tut === 3) S.tut = 4;
     sfx('buy');
-    bars();
     if (h === P) shop();
   }
-  function sell(k, h = P) {
+  function sell(h = P) {
     if (visiting) {
       sfx('sell');
-      return Net.send({ k: 'l', id: k });
+      return Net.send({ k: 'l' });
     }
-    const L = k === 'all' ? Object.keys(CROP) : [k];
-    let s = 0;
-    L.forEach((q) => {
-      s += S.inv[q] * price(q);
-      S.inv[q] = 0;
-    });
+    const s = total();
     if (!s) return;
+    S.inv.rice = 0;
     earn(s);
+    if (S.tut === 3) S.tut = 4;
     sfx('sell');
     if (h === P) shop();
   }
@@ -4555,12 +4390,11 @@
     const c = Object.entries(rep.ch),
       won = c.map((q) => q[0]).filter((k) => ANI[k].boss),
       boss = lair(S.day),
-      k = S.day === HERD ? 'eleph' : Object.keys(FROM).find((k) => FROM[k] === S.day),
-      s = Object.entries(CROP).find(([a, b]) => b.d === S.day);
+      k = S.day === HERD ? 'eleph' : Object.keys(FROM).find((k) => FROM[k] === S.day);
     open(
       `<header class="krama"><h2 id="bt">${ft ? nick() + 'សន្លប់' : 'ភ្លឺហើយ!'}</h2><span class="chip">ថ្ងៃទី ${km(S.day)}</span></header><div id="in">${ft ? `<p class="note">អ្នកភូមិជួយសង្គ្រោះ${nick()}ទាន់។ បាត់ជីវិតមួយ និងលុយ ${riel(rep.lostM)}។ យប់នេះ សត្វនឹងមកតិចជាងមុន។</p>` : ''}
  <div class="row"><span>ដេញសត្វបាន</span><b>${km(c.reduce((a, b) => a + b[1], 0))} ក្បាល</b></div><div class="row"><span>រង្វាន់ពីភូមិ</span><b class="up">${riel(rep.b)}</b></div><div class="row"><span>ដំណាំបាត់បង់</span><b>${km(rep.lost)} ឡូត៍</b></div>
- ${S.day === GOAL ? '<p class="note"><b>នេះជាយប់ចុងក្រោយ!</b> ការពារយប់នេះឲ្យបាន ដើម្បីឈ្នះ។</p>' : ''}${rep.up ? '<p class="note"><b>ចម្ការរីកចម្រើនណាស់!</b> សត្វកាន់តែហ៊ាន៖ យប់នេះវាមកច្រើនជាងមុន ហើយបុកខ្លាំងជាងមុន។</p>' : ''}${won.map((k) => `<div class="new">${cv(k)}<div><b>ឈ្នះ${ANI[k].n}!</b><br>ពាន ${km(cups().length)}/${km(LAIR.length)} · អាវុធខ្លាំងជាងមុន ${km(cups().length * 5)}%${rep.heart ? ' ព្រមទាំងជីវិត +១' : ''}</div></div>`).join('')}${boss ? `<div class="new">${cv(boss)}<div><b>យប់នេះ ${ANI[boss].n}នឹងមក!</b><br>${NT[boss]}</div></div>` : ''}${s ? `<div class="new">${cv(s[0])}<div><b>ពូជថ្មី៖ ${s[1].n}</b><br>ពូជ ${riel(s[1].c)} លក់បានប្រហែល ${riel(s[1].s)}</div></div>` : ''}${k ? `<div class="new">${cv(k)}<div><b>យប់នេះ ${ANI[k].n}នឹងមក</b><br>${named(NT[k])}</div></div>` : ''}</div>${foot(['play', 'ធ្វើចម្ការ'], ['shop', 'ទៅផ្សារ'])}`,
+ ${S.day === GOAL ? '<p class="note"><b>នេះជាយប់ចុងក្រោយ!</b> ការពារយប់នេះឲ្យបាន ដើម្បីឈ្នះ។</p>' : ''}${rep.up ? '<p class="note"><b>ចម្ការរីកចម្រើនណាស់!</b> សត្វកាន់តែហ៊ាន៖ យប់នេះវាមកច្រើនជាងមុន ហើយបុកខ្លាំងជាងមុន។</p>' : ''}${won.map((k) => `<div class="new">${cv(k)}<div><b>ឈ្នះ${ANI[k].n}!</b><br>ពាន ${km(cups().length)}/${km(LAIR.length)} · អាវុធខ្លាំងជាងមុន ${km(cups().length * 5)}%${rep.heart ? ' ព្រមទាំងជីវិត +១' : ''}</div></div>`).join('')}${boss ? `<div class="new">${cv(boss)}<div><b>យប់នេះ ${ANI[boss].n}នឹងមក!</b><br>${NT[boss]}</div></div>` : ''}${k ? `<div class="new">${cv(k)}<div><b>យប់នេះ ${ANI[k].n}នឹងមក</b><br>${named(NT[k])}</div></div>` : ''}</div>${foot(['play', 'ធ្វើចម្ការ'], ['shop', 'ទៅផ្សារ'])}`,
       's',
     );
   }
@@ -4610,8 +4444,8 @@
     }, 800);
   }
   const HELP = touch
-    ? 'អូសលើអេក្រង់ដើម្បីដើរ។ ប៊ូតុងពណ៌សប្រើដាំ ស្រោចទឹក និងស្ទូចត្រី ប៊ូតុងក្រហមប្រើវាយសត្វ។'
-    : 'ដើរ៖ WASD ឬព្រួញ · វាយ៖ Space ឬចុចម៉ៅស៍ · ដាំ ស្រោចទឹក និងស្ទូចត្រី៖ E · ប្ដូរពូជ៖ Q · អាវុធ៖ 1–3, R ឬកង់ម៉ៅស៍ · ផ្សារ៖ B · ផែនទី៖ N';
+    ? 'អូសលើអេក្រង់ដើម្បីដើរ។ ប៊ូតុងពណ៌សប្រើដាំ ស្រោចទឹក និងស្ទូចត្រី ប៊ូតុងក្រហមប្រើបាញ់សត្វ។'
+    : 'ដើរ៖ WASD ឬព្រួញ · បាញ់៖ Space ឬចុចម៉ៅស៍ · ដាំ ស្រោចទឹក និងស្ទូចត្រី៖ E · ផ្សារ៖ B · ផែនទី៖ N';
   function pause() {
     open(
       `<header class="krama"><h2 id="bt">ផ្អាក</h2></header><div id="in"><p class="note">${HELP}</p><p class="note">សត្វមិនស្លាប់ទេ វារត់ត្រឡប់ចូលព្រៃវិញ។ ${S.day >= GOAL ? 'នេះជាយប់ចុងក្រោយ! ការពារយប់នេះឲ្យបាន ដើម្បីឈ្នះ។' : `ការពារឲ្យបាន ${km(GOAL)} យប់ដើម្បីឈ្នះ។ នៅសល់ ${km(GOAL + 1 - S.day)} យប់ទៀត។`}</p>${Net.room ? '<p class="note">ពេលលេងជាមួយគ្នា ចម្ការមិនឈប់ទេ ទោះបើកផ្ទាំងនេះក៏ដោយ។</p>' : ''}<button class="btn w wide" data-m="mute">សំឡេង៖ ${mute ? 'បិទ' : 'បើក'}</button>${Net.user ? `<button class="btn w wide" data-m="room">${Net.room ? 'បន្ទប់លេង' : 'អញ្ជើញមិត្តមកជួយ'}</button>` : ''}${visiting ? '' : `<p class="note" id="svd">${esc(saved())}</p>`}</div>${foot(['title', visiting ? 'ចេញពីបន្ទប់' : 'ទំព័រដើម'], ['play', 'លេងបន្ត'])}`,
@@ -4622,16 +4456,11 @@
     const b = e.target.closest('button');
     if (!b) return;
     const d = b.dataset;
-    if (d.t) shop(d.t);
-    else if (d.b) buy(d.b);
-    else if (d.l) sell(d.l);
-    else if (d.e) {
-      P.wep = d.e;
-      bars();
-      shop();
-    } else if ('x' in d) close();
+    if (d.b) buy(d.b);
+    else if ('l' in d) sell();
+    else if ('x' in d) close();
     else if (d.m === 'play') close();
-    else if (d.m === 'shop') shop('sell');
+    else if (d.m === 'shop') shop();
     else if (d.m === 'new') begin(null);
     else if (d.m === 'title') home();
     else if (d.m === 'mute') {
@@ -4818,7 +4647,7 @@ ${r.players.map((p) => `<div class="row"><span><i class="dot" style="background:
     if (visiting) {
       visiting = 0;
       S = fresh();
-      Object.assign(P, { hp: 100, wep: 'stick', seed: 'rice', down: 0 });
+      Object.assign(P, { hp: 100, down: 0 });
       beasts = [];
       sync();
     }
@@ -4914,13 +4743,11 @@ ${r.players.map((p) => `<div class="row"><span><i class="dot" style="background:
   // screens at once and ask the host for everything else.
   const SEND = 1 / 10;
   const AK = Object.keys(ANI),
-    WK = Object.keys(WEP),
     CK = Object.keys(CROP);
   let castT = 0,
     farmT = 0,
     farm = '',
     heard = 0, // ពេលដែលទទួលដំណឹងចុងក្រោយពីម្ចាស់ចម្ការ
-    want = '', // អាវុធដែលទើបទិញ
     moveT = 0,
     moved = '',
     keep = {}; // ឡូត៍ដែលទើបធ្វើ រង់ចាំម្ចាស់ចម្ការបញ្ជាក់
@@ -4941,7 +4768,6 @@ ${r.players.map((p) => `<div class="row"><span><i class="dot" style="background:
         h.d,
         h.mv ? 1 : 0,
         round(h.hp),
-        WK.indexOf(h.wep),
         r1(max(0, h.down)),
         h.hurt > 0 ? 1 : 0,
         h.sk,
@@ -4995,7 +4821,6 @@ ${r.players.map((p) => `<div class="row"><span><i class="dot" style="background:
     if (d.k === 'm' || d.k === 'a') {
       h.tx = num(d.x, WL + 24, WW - 24);
       h.ty = num(d.y, HZ + 60, WH - 14);
-      if (S.own.includes(d.w)) h.wep = d.w;
     }
     if (d.k === 'm') {
       h.mv = d.m ? 1 : 0;
@@ -5012,7 +4837,6 @@ ${r.players.map((p) => `<div class="row"><span><i class="dot" style="background:
       const a = aimAt(h, num(d.a, -7, 7));
       swing(h, a);
       h.cd += early;
-      if (!WEP[h.wep].v) strike(h, a);
       return;
     }
     // The guest's own screen runs the float; what was on the hook is decided here.
@@ -5025,16 +4849,16 @@ ${r.players.map((p) => `<div class="row"><span><i class="dot" style="background:
     farm = ''; // answer with the real farm even if the wish cannot be granted
     if (d.k === 'f') {
       const p = Number.isInteger(d.i) && S.plots[d.i];
-      if (p && d.d === 'plant' && !p.c && has(CROP, d.s) && CROP[d.s].d <= S.day) work(d.i, 'plant', d.s);
+      if (p && d.d === 'plant' && !p.c) work(d.i, 'plant');
       else if (p && d.d === 'water' && p.c && p.g < 1 && p.w <= 0) work(d.i, 'water');
     } else if (d.k === 'b' && typeof d.id === 'string') buy(d.id, h);
-    else if (d.k === 'l' && (d.id === 'all' || has(CROP, d.id))) sell(d.id, h);
+    else if (d.k === 'l') sell(h);
     who = 0;
     farmT = min(farmT, 0.03);
   }
 
   const sendMove = () =>
-    Net.send({ k: 'm', x: round(P.x), y: round(P.y), d: P.d, m: P.mv, w: P.wep, c: P.sk, e: P.fish ? 1 : 0 });
+    Net.send({ k: 'm', x: round(P.x), y: round(P.y), d: P.d, m: P.mv, c: P.sk, e: P.fish ? 1 : 0 });
   // មិត្ត៖ មួយស៊ុមនៅក្នុងចម្ការអ្នកដទៃ
   function visit(dt) {
     clock += dt;
@@ -5074,7 +4898,7 @@ ${r.players.map((p) => `<div class="row"><span><i class="dot" style="background:
     });
     // Standing still needs no news, only a sign of life now and then.
     moveT -= dt;
-    const k = [round(P.x), round(P.y), P.d, P.mv, P.wep, P.fish ? 1 : 0].join();
+    const k = [round(P.x), round(P.y), P.d, P.mv, P.fish ? 1 : 0].join();
     if (moveT <= 0 && (k !== moved || moveT < -2)) {
       moveT = SEND;
       moved = k;
@@ -5087,9 +4911,7 @@ ${r.players.map((p) => `<div class="row"><span><i class="dot" style="background:
     if (d.s) {
       const s = clean(d.s);
       if (!s) return;
-      const first = !visiting,
-        look = () => [S.own.length, S.day].join('/'),
-        key = look();
+      const first = !visiting;
       // Our own work shows at once. Older news from the host must not undo it, until he confirms or time is up.
       if (!first && s.land === S.land)
         for (const i in keep) {
@@ -5101,7 +4923,7 @@ ${r.players.map((p) => `<div class="row"><span><i class="dot" style="background:
       if (first || s.land !== S.land) keep = {};
       if (first) {
         visiting = 1;
-        Object.assign(P, { hp: 100, wep: 'stick', seed: 'rice' });
+        P.hp = 100;
         history.replaceState(null, '', location.pathname);
       }
       S = s;
@@ -5111,20 +4933,13 @@ ${r.players.map((p) => `<div class="row"><span><i class="dot" style="background:
         if (done()) win();
       }
       sync();
-      if (want && S.own.includes(want)) {
-        P.wep = want;
-        want = '';
-        bars();
-      } else if (!S.own.includes(P.wep)) P.wep = 'stick';
-      if (CROP[P.seed].d > S.day) P.seed = 'rice';
-      if (key !== look()) bars();
     }
     if (!visiting) return;
     heard = clock;
     S.t = num(d.t, 0, NIGHT + LONG);
     S.ph = d.p ? 'night' : 'day';
     const seenIds = new Set();
-    for (const [id, x, y, dir, mv, hp, w, down, hurt, sk, fi] of list(d.h, 4)) {
+    for (const [id, x, y, dir, mv, hp, down, hurt, sk, fi] of list(d.h, 4)) {
       let h = P;
       if (id !== P.id) {
         h = mates.get(id);
@@ -5139,7 +4954,6 @@ ${r.players.map((p) => `<div class="row"><span><i class="dot" style="background:
         h.ty = pos(y);
         h.mv = mv ? 1 : 0;
         if (h.sw <= 0) h.d = dir < 0 ? -1 : 1;
-        h.wep = WK[w] || 'stick';
         h.sk = skin(sk);
         h.fish = fi ? 1 : 0;
       }
@@ -5189,8 +5003,7 @@ ${r.players.map((p) => `<div class="row"><span><i class="dot" style="background:
     else if (k === 'b') banner(String(v[0]).slice(0, 80));
     else if (k === 'a') {
       const h = mates.get(v[0]);
-      if (!h || !has(WEP, v[4])) return;
-      h.wep = v[4];
+      if (!h) return;
       swing(h, num(v[3], -7, 7));
     } else if (k === 'k' && v[0] === P.id) {
       P.x = cl(P.x + num(v[1], -40, 40), WL + 24, WW - 24);
@@ -5201,7 +5014,6 @@ ${r.players.map((p) => `<div class="row"><span><i class="dot" style="background:
       P.x = num(v[1], WL + 24, WW - 24);
       P.y = num(v[2], HZ + 60, WH - 14);
     } else if (k === 'n') {
-      Object.assign(P, { wep: 'stick', seed: 'rice' });
       keep = {};
       enter();
     } else if (k === 'o') over();
@@ -5219,13 +5031,10 @@ ${r.players.map((p) => `<div class="row"><span><i class="dot" style="background:
     shownT = 0,
     press = 0;
   function freshen(dt) {
-    if ((shownT -= dt) > 0 || press || mode !== 'menu' || !box.querySelector('[data-t]')) return;
+    if ((shownT -= dt) > 0 || press || !inShop()) return;
     shownT = 0.25;
     const { t, tut, plots, fhp, hp, ...news } = S;
-    const k = JSON.stringify([
-      news,
-      [P.wep, P.hp >= 99, tab],
-    ]);
+    const k = JSON.stringify(news);
     if (k === shown) return;
     shown = k;
     const at = [...box.querySelectorAll('button')].indexOf(document.activeElement);
@@ -5302,8 +5111,6 @@ ${r.players.map((p) => `<div class="row"><span><i class="dot" style="background:
       JSON.stringify({
         ...S,
         hp: P.down > 0 ? 50 : P.hp,
-        wep: P.wep,
-        seed: P.seed,
         skin: P.sk,
         nt:
           S.ph === 'night'
@@ -5368,8 +5175,9 @@ ${r.players.map((p) => `<div class="row"><span><i class="dot" style="background:
       sniper: [220000], tower: [60000, 130000], hen: [6000, 9000, 12000, 15000, 18000], rod: [8000, 40000, 150000],
       sword: [10000], scare: [3000, 5000, 7000, 9000], juice: [800, 800, 800, 800, 800], ox: [25000, 80000, 200000], tuk: [90000],
       gun: [95000], fire: [1500, 1500, 1500, 1500, 1500], fence: [5000, 25000, 110000], sprink: [15000, 50000, 140000],
+      dog: [18000, 40000, 62000],
     },
-    WILT = { mango: [19000, 38000], gem: [100000, 190000], rbow: [150000, 290000], moon: [220000, 430000], dragon: [7500, 15000], jack: [28000, 55000], grice: [60000, 115000], melon: [1800, 4100], pump: [800, 2000], coco: [40000, 78000], corn: [300, 850], durian: [13000, 26000] },
+    WILT = { mango: [19000, 38000], gem: [100000, 190000], rbow: [150000, 290000], moon: [220000, 430000], dragon: [7500, 15000], jack: [28000, 55000], grice: [60000, 115000], melon: [1800, 4100], pump: [800, 2000], coco: [40000, 78000], corn: [300, 850], durian: [13000, 26000], pepper: [4000, 8400] },
     // The market changed its prices once. Farms from before that have a field `won`, later ones do not.
     LATER = {
       ...GONE,
@@ -5378,9 +5186,9 @@ ${r.players.map((p) => `<div class="row"><span><i class="dot" style="background:
       basket: [20000, 150000, 900000], cart: [20000, 150000, 1200000], shoes: [8000, 60000, 400000],
       gold: [1400000], fert: [10000, 100000, 800000], armor: [12000, 120000, 900000], sharp: [30000, 400000, 5000000],
       sniper: [2800000], tower: [120000, 900000], ox: [25000, 200000, 1500000], gun: [180000],
-      fence: [5000, 60000, 600000], sprink: [15000, 120000, 900000],
+      fence: [5000, 60000, 600000], sprink: [15000, 120000, 900000], dog: [18000, 90000, 350000],
     },
-    WILTED = { dragon: [7000, 13500], jack: [16000, 30000], grice: [30000, 56000], melon: [1800, 3900], pump: [800, 1900], coco: [22000, 41500], corn: [300, 850], durian: [11000, 21000] };
+    WILTED = { dragon: [7000, 13500], jack: [16000, 30000], grice: [30000, 56000], melon: [1800, 3900], pump: [800, 1900], coco: [22000, 41500], corn: [300, 850], durian: [11000, 21000], pepper: [4000, 7900] };
   function refund(s) {
     const [paid, fruit] =
       'won' in s
@@ -5397,6 +5205,7 @@ ${r.players.map((p) => `<div class="row"><span><i class="dot" style="background:
                   ox: [25000, ...('tower' in s ? [200000, 1500000] : [250000, 5000000])],
                   fence: [5000, 60000, 'tower' in s ? 600000 : 800000],
                   sprink: [15000, 120000, 'tower' in s ? 900000 : 'ox' in s ? 2000000 : 3000000],
+                  dog: [18000, 90000, 'tower' in s ? 350000 : 500000],
                 },
             WILTED,
           ];
@@ -5419,7 +5228,6 @@ ${r.players.map((p) => `<div class="row"><span><i class="dot" style="background:
     int('tro', 0, 2 ** LAIR.length - 1);
     int('dug', 0, 2 ** DAILY.length - 1);
     o.skin = skin(s.skin);
-    int('dog', 0, 3);
     int('tut', 0, 9);
     int('ease', 0, 3);
     o.nerve = floor(num(s.nerve ?? 0, -6, 20)); // farms from before this was added start at 0
@@ -5430,12 +5238,10 @@ ${r.players.map((p) => `<div class="row"><span><i class="dot" style="background:
     o.back = refund(s);
     o.money = num(num(s.money) + o.back);
     o.earned = num(s.earned);
+    // Farms from before earned more for their day, and their animals must not get bolder because of that.
+    o.past = s.inv && 'pepper' in s.inv ? o.earned * (1 - 0.85 / o.day ** 0.3) : num(s.past, 0, o.earned);
     o.hp = num(s.hp, 1, 100);
-    o.seed = has(CROP, s.seed) && CROP[s.seed].d <= o.day ? s.seed : 'rice';
-    o.own = ['stick', ...Object.keys(WEP).filter((k) => k !== 'stick' && Array.isArray(s.own) && s.own.includes(k))];
-    if (Array.isArray(s.own)) o.own.sort((a, b) => s.own.indexOf(a) - s.own.indexOf(b));
-    // The weapon in hand may be gone from the market: then the best one left.
-    o.wep = o.own.includes(s.wep) ? s.wep : o.own.reduce((a, b) => (WEP[b].p > WEP[a].p ? b : a));
+    o.own = Object.keys(WEP).filter((k) => k === 'bow' || (Array.isArray(s.own) && s.own.includes(k)));
     for (const k in CROP) {
       o.inv[k] = floor(num(s.inv && s.inv[k], 0, 1e6));
       // A farm saved before this crop existed has no price for it yet.
@@ -5497,12 +5303,7 @@ ${r.players.map((p) => `<div class="row"><span><i class="dot" style="background:
     delete S.back;
     if (!dark && S.t > DAY - 12) S.t = DAY - 12;
     P.hp = S.hp;
-    P.wep = S.wep;
-    P.seed = S.seed;
-    for (const h of mates.values()) {
-      h.hp = 100;
-      h.wep = 'stick';
-    }
+    for (const h of mates.values()) h.hp = 100;
     tell('n');
     enter();
     if (dark) resume(nt);
@@ -5556,7 +5357,6 @@ ${r.players.map((p) => `<div class="row"><span><i class="dot" style="background:
     $('title').hidden = true;
     $('veil').hidden = true;
     $('hud').hidden = false;
-    bars();
     mode = 'play';
     hud();
   }
@@ -5620,14 +5420,6 @@ ${r.players.map((p) => `<div class="row"><span><i class="dot" style="background:
       night();
     }
   };
-  $('bars').addEventListener('click', (e) => {
-    const b = e.target.closest('button');
-    if (!b) return;
-    if (b.dataset.s) P.seed = b.dataset.s;
-    else P.wep = b.dataset.w;
-    b.blur();
-    bars();
-  });
   for (const [id, k] of [
     ['bA', 'a'],
     ['bF', 'f'],
@@ -5697,23 +5489,6 @@ ${r.players.map((p) => `<div class="row"><span><i class="dot" style="background:
   C.addEventListener('pointerup', up);
   C.addEventListener('pointercancel', up);
   C.addEventListener('contextmenu', (e) => e.preventDefault());
-  // អាវុធបន្ទាប់លើរបារ
-  const turn = (d) => {
-    const L = arms();
-    P.wep = L[(L.indexOf(P.wep) + d + L.length) % L.length];
-  };
-  let rolled = 0;
-  C.addEventListener(
-    'wheel',
-    (e) => {
-      e.preventDefault();
-      if (mode !== 'play' || e.ctrlKey || !e.deltaY || e.timeStamp - rolled < 90) return;
-      rolled = e.timeStamp;
-      turn(e.deltaY > 0 ? 1 : -1);
-      bars();
-    },
-    { passive: false },
-  );
   addEventListener('keydown', (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     const c = e.code;
@@ -5724,13 +5499,13 @@ ${r.players.map((p) => `<div class="row"><span><i class="dot" style="background:
     if (mode === 'menu') {
       if (stale && c === 'Space') e.preventDefault();
       if (box.classList.contains('lock')) return;
-      if (c === 'Escape' || (c === 'KeyB' && box.querySelector('#tabs'))) {
+      if (c === 'Escape' || (c === 'KeyB' && inShop())) {
         if (S.lives > 0) close();
       }
       return;
     }
     if (mode !== 'play') return;
-    if (/^(Key[WASDEJKQBPMFRXVN]|Arrow|Space|Digit|Escape|Tab)/.test(c)) {
+    if (/^(Key[WASDEJKBPMN]|Arrow|Space|Escape|Tab)/.test(c)) {
       e.preventDefault();
       document.activeElement && document.activeElement.blur();
     }
@@ -5743,19 +5518,6 @@ ${r.players.map((p) => `<div class="row"><span><i class="dot" style="background:
     else if (c === 'KeyP' || c === 'Escape') pause();
     else if (c === 'KeyM') {
       mute = +!mute;
-    } else if (c === 'KeyQ') {
-      const L = seeds();
-      P.seed = L[(L.indexOf(P.seed) + 1) % L.length];
-      bars();
-    } else if (c === 'KeyR') {
-      turn(1);
-      bars();
-    } else if (/^Digit/.test(c)) {
-      const w = arms()[+c[5] - 1];
-      if (w) {
-        P.wep = w;
-        bars();
-      }
     }
   });
   addEventListener('keyup', (e) => {
