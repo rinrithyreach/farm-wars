@@ -301,7 +301,7 @@ h2,
 /* The map: small in the corner, and big in the middle after a tap. */
 #hud #map {
   position: relative;
-  width: 168px;
+  width: 140px;
   padding: 0;
   border: 3px solid #fff;
   border-radius: 12px;
@@ -339,7 +339,7 @@ h2,
   left: 50%;
   top: 50%;
   transform: translate(-50%, -50%);
-  width: min(calc(100vw - 24px), 760px, calc((100vh - 24px) * 1.45));
+  width: min(calc(100vw - 24px), 760px, calc((100vh - 24px) * 1.33));
   border-width: 5px;
   box-shadow: 0 0 0 100vmax #0007;
 }
@@ -537,7 +537,7 @@ h2,
     position: absolute;
     left: max(10px, env(safe-area-inset-left));
     top: calc(max(10px, env(safe-area-inset-top)) + 104px);
-    width: 100px;
+    width: 92px;
   }
   /* Beside the button of the room. */
   #hud:has(#bRoom:not([hidden])) #map:not(.big) {
@@ -884,7 +884,7 @@ input {
 /* Phones held sideways. */
 @media (min-width: 501px) and (max-height: 480px) {
   #hud #map:not(.big) {
-    width: 104px;
+    width: 96px;
   }
   /* Beside the health, so that the map does not push it down. */
   #bRoom {
@@ -911,17 +911,17 @@ input {
   }
   #hud #map:not(.big) {
     top: 116px;
-    width: 66px;
+    width: 60px;
   }
   #hud:has(#bRoom:not([hidden])) #map:not(.big) {
     left: 92px;
-    width: 48px;
+    width: 44px;
   }
 }
 /* The narrowest phones: the middle sign makes room for the shop button. */
 @media (max-width: 350px) {
   #hud #map:not(.big) {
-    width: 60px;
+    width: 54px;
   }
   #money {
     font-size: 16px;

@@ -22,18 +22,15 @@
   const FONT = '"Kantumruy Pro","Khmer OS","Noto Sans Khmer",sans-serif';
 
   /* ---------- ទិន្នន័យហ្គេម ---------- */
-  // ផែនទី៖ WL ឆ្វេង · WW ស្ដាំ · WH ក្រោម · HZ ជើងមេឃ · HX ផ្ទះ · MX ផ្សារ · PX, PY ស្រះឈូក · LX, LY បឹង
-  const WL = -640,
-    WW = 1920,
-    WH = 1760,
+  // ផែនទី៖ WW ទទឹង · WH កម្ពស់ · HZ ជើងមេឃ · HX ផ្ទះ · MX ផ្សារ · PX, PY ស្រះឈូក
+  // The whole map fits on one wide screen, and everything on it has a use.
+  const WW = 1280,
+    WH = 960,
     HZ = 200,
     HX = 110,
     MX = 1130,
     PX = 1230,
     PY = 770,
-    LX = 1500,
-    LY = 1430,
-    RUN = 190, // ល្បឿនសត្វរត់ចេញពីព្រៃឆ្ងាយ មកជិតចម្ការ
     TL = 66,
     FX = 640,
     FY = 580,
@@ -86,7 +83,7 @@
     prize = (n) => 3000 * max(5, n);
   // FROM = សត្វចាប់ផ្ដើមមកពីយប់ទីប៉ុន្មាន · FHP = ឈាមរបងតាមកម្រិត
   const FROM = { bird: 1, rat: 1, monkey: 2, boar: 4, deer: 8, bat: 14, snake: 17, croc: 21, tiger: 28, wolf: 36, bear: 42, rhino: 48 };
-  const HERD = 15; // ដំរីមួយក្បាលថែម រាល់ប៉ុណ្ណេះយប់
+  const HERD = 20; // ដំរីមួយក្បាលថែម រាល់ប៉ុណ្ណេះយប់
   const FHP = [0, 20, 70, 220];
   const FN = ['', 'របងឬស្សី', 'របងឈើ', 'កំពែងថ្មបាយក្រៀម'];
   // ទិន្នន័យពេលចាប់ផ្ដើមហ្គេមថ្មី (លុយ ជីវិត ឈាម ...)
@@ -1240,184 +1237,9 @@
     X.fillText('ផ្សារ', 0, -129);
   }
   // វត្ត
-  function wat() {
-    el(4, 3, 140, 17, '#12300f44');
-    rr(-130, -16, 260, 20, 3, '#cfc1a2');
-    rr(-120, -30, 240, 16, 3, '#efe6d2');
-    rr(-98, -92, 196, 64, 2, '#fff3d8');
-    rr(-98, -92, 196, 12, 0, '#d9b98088');
-    [-74, -45, 45, 74].forEach((x) => {
-      rr(x - 8, -80, 16, 34, 7, '#7d3a1c');
-      rr(x - 5, -76, 10, 28, 5, '#ffb52e');
-    });
-    [-94, -60, -29, 29, 60, 94].forEach((x) => {
-      rr(x - 4.5, -94, 9, 66, 2, '#ffd65c');
-      rr(x - 4.5, -94, 3, 66, 1, '#fff0b0');
-      rr(x - 7, -35, 14, 7, 2, '#c98a1a');
-    });
-    rr(-17, -86, 34, 58, 4, '#7d101d');
-    rr(-12, -81, 24, 53, 2, '#c22a3a');
-    ln([[0, -80], [0, -30]], 1.6, '#7d101d');
-    pa('M-22,-30 L22,-30 L32,6 L-32,6Z', '#cfc1a2');
-    for (let i = 0; i < 5; i++) rr(-23 - i * 2, -28 + i * 7, 46 + i * 4, 3.6, 1, '#f6eeda');
-    const roof = (w, y, h, k) => {
-      pa(`M${-w},${y} Q${-w * 0.8},${y - 10} ${-w * 0.62},${y - h} L${w * 0.62},${y - h} Q${w * 0.8},${y - 10} ${w},${y} Q0,${y + 9} ${-w},${y}Z`, k);
-      for (let i = 1; i < 4; i++) pa(`M${-w * (0.62 + i * 0.075)},${y - h + i * h * 0.24} Q0,${y - h + i * h * 0.24 + 5} ${w * (0.62 + i * 0.075)},${y - h + i * h * 0.24}`, 0, '#8c2f1f66', 2);
-      pa(`M${-w},${y} Q0,${y + 9} ${w},${y} L${w * 0.97},${y - 7} Q0,${y + 2} ${-w * 0.97},${y - 7}Z`, '#2f8a55');
-      for (const s of [-1, 1]) pa(`M${s * w * 0.98},${y - 2} q${s * 15},-3 ${s * 15},-22`, 0, '#ffc93c', 4);
-    };
-    roof(134, -88, 40, '#d4601f');
-    roof(98, -124, 38, '#e2762c');
-    pa('M-52,-116 L0,-196 L52,-116Z', '#ffc93c');
-    pa('M-39,-120 L0,-180 L39,-120Z', '#8c1f2a');
-    pa('M0,-168 Q17,-146 0,-124 Q-17,-146 0,-168Z', '#ffd65c');
-    el(0, -143, 5, 7, '#c22a3a');
-    pa('M-12,-190 L-6,-206 L-3,-222 L0,-256 L3,-222 L6,-206 L12,-190Z', '#ffd65c');
-    pa('M-12,-190 L-6,-206 L-3,-222 L0,-256 L0,-190Z', '#fff0b0');
-    for (const y of [-198, -208, -218]) rr(-8 - (y + 218) * 0.16, y, 16 + (y + 218) * 0.32, 3, 1.5, '#c98a1a');
-  }
   // ប្រាសាទចាស់មានមុខបាយ័ន និងឫសឈើ
-  function ruin() {
-    const a = '#8f9282',
-      b = '#a9ac99',
-      d = '#6d7063';
-    el(4, 6, 122, 18, '#12300f55');
-    rr(-108, -18, 216, 24, 3, d);
-    rr(-98, -32, 196, 18, 3, a);
-    rr(-86, -92, 172, 62, 3, b);
-    rr(-86, -92, 40, 62, 3, a);
-    for (let y = -88; y < -34; y += 14) for (let i = 0; i < 6; i++) rr(-82 + i * 28 + ((y / 14) % 2 ? 8 : 0), y, 24, 11, 2, (i + y) % 3 ? '#9da08d' : '#b6b9a6');
-    rr(-22, -84, 44, 56, 3, d);
-    rr(-15, -76, 30, 48, 3, '#23261f');
-    pa('M-30,-84 Q0,-112 30,-84Z', a);
-    rr(-66, -108, 132, 18, 3, d);
-    rr(-60, -166, 120, 60, 12, b);
-    rr(-60, -166, 26, 60, 12, a);
-    // មុខញញឹម
-    el(0, -136, 31, 29, '#b9bca8');
-    pa('M-22,-143 Q-13,-149 -5,-143 M5,-143 Q13,-149 22,-143', 0, d, 3);
-    pa('M-19,-138 Q-12,-133 -6,-138 M6,-138 Q12,-133 19,-138', 0, d, 2.4);
-    pa('M-2,-140 Q-6,-127 -7,-125 Q0,-121 7,-125 Q6,-127 2,-140', '#a3a691');
-    pa('M-15,-117 Q0,-107 15,-117', 0, d, 3.4);
-    el(-35, -134, 5, 13, a);
-    el(35, -134, 5, 13, a);
-    rr(-48, -182, 96, 18, 4, d);
-    rr(-36, -204, 72, 24, 6, a);
-    rr(-24, -222, 48, 20, 6, b);
-    pa('M-14,-220 Q0,-250 14,-220Z', a);
-    // ឫស និងស្លែ
-    pa('M56,-172 Q74,-132 62,-96 Q56,-60 74,-6 M56,-172 Q88,-120 86,-70 Q84,-34 98,4 M52,-170 Q46,-130 52,-92', 0, '#c9b58c', 7);
-    pa('M56,-172 Q74,-132 62,-96 Q56,-60 74,-6', 0, '#e0cfa8', 2.4);
-    [
-      [54, -186, 30],
-      [80, -178, 24],
-      [36, -200, 20],
-      [66, -204, 24],
-    ].forEach(([x, y, r]) => el(x, y, r, r * 0.8, '#2f7a35'));
-    el(60, -196, 20, 14, '#4f9f48');
-    [
-      [-84, -34, 16],
-      [-50, -106, 13],
-      [-30, -204, 9],
-      [30, -30, 14],
-    ].forEach(([x, y, w]) => el(x, y, w, 5, '#5f8f3ccc'));
-  }
-  function pillar() {
-    el(2, 3, 28, 7, '#12300f44');
-    rr(-20, -10, 40, 14, 3, '#6d7063');
-    rr(-13, -54, 26, 46, 3, '#a9ac99');
-    rr(-13, -54, 9, 46, 3, '#8f9282');
-    pa('M-13,-54 L-13,-62 L-4,-57 L3,-66 L9,-58 L13,-60 L13,-50 L-13,-50Z', '#a9ac99');
-    rr(-13, -34, 26, 4, 1, '#6d7063');
-    el(8, -12, 11, 4, '#5f8f3c');
-    rr(18, -5, 14, 9, 2, '#8f9282');
-  }
   // ផ្ទះបណ្ដែតលើបឹង
-  function raft() {
-    el(0, 8, 90, 14, '#1f6f8455');
-    rr(-80, -8, 160, 16, 4, '#7a4a28');
-    for (let x = -76; x < 76; x += 13) rr(x, -10, 11, 9, 2, '#b07a40');
-    [-66, -22, 22, 66].forEach((x) => el(x, 10, 17, 7, '#2f7f86'));
-    rr(-52, -56, 92, 48, 2, '#a8683a');
-    for (let x = -46; x < 38; x += 11) ln([[x, -54], [x, -10]], 1.2, '#8a5028');
-    rr(-34, -46, 24, 20, 2, '#4d2b12');
-    rr(-31, -43, 18, 14, 1, '#ffdc85');
-    rr(8, -46, 22, 38, 2, '#4d2b12');
-    pa('M-70,-50 Q-52,-62 -40,-94 L30,-94 Q42,-62 58,-50 Q0,-44 -70,-50Z', '#d9b25c');
-    pa('M-70,-50 Q-52,-62 -40,-94 L-24,-94 Q-34,-62 -46,-48Z', '#b08a3a');
-    for (let i = 1; i < 4; i++) pa(`M${-42 - i * 7},${-94 + i * 11} Q-4,${-90 + i * 12} ${32 + i * 7},${-94 + i * 11}`, 0, '#a07c30', 1.8);
-    ln([[60, -8], [60, -40]], 3, '#6b3f1e');
-    pa('M60,-40 L82,-33 L60,-26Z', '#c22a3a');
-  }
-  function boat() {
-    el(0, 8, 66, 9, '#1f6f8466');
-    pa('M-68,-12 Q-50,0 -40,2 L42,2 Q54,0 70,-14 Q58,14 40,15 L-38,15 Q-56,14 -68,-12Z', '#7a4a28');
-    pa('M-68,-12 Q-50,2 -40,3 L42,3 Q54,2 70,-14 Q56,7 40,7 L-38,7 Q-54,7 -68,-12Z', '#c08a4e');
-    rr(-22, -3, 12, 7, 1, '#5a3a22');
-    rr(14, -3, 12, 7, 1, '#5a3a22');
-    ln([[-30, 8], [34, -26]], 3, '#e4c084');
-    pa('M34,-26 l12,-9 l5,7 l-13,8Z', '#e4c084');
-  }
-  function hay() {
-    el(2, 3, 40, 9, '#12300f44');
-    pa('M-38,2 Q-40,-38 0,-66 Q40,-38 38,2 Q0,9 -38,2Z', '#e0b64a');
-    pa('M-38,2 Q-40,-38 0,-66 Q-18,-34 -14,5Z', '#c2952f');
-    for (let i = 0; i < 9; i++) ln([[-28 + i * 7, -4 - (i % 3) * 5], [-20 + i * 5, -30 - (i % 2) * 9]], 1.8, '#f3d67e');
-    ln([[0, -60], [0, -80]], 4, '#6b3f1e');
-  }
-  function urn() {
-    el(1, 3, 18, 5, '#12300f44');
-    pa('M-9,-32 L9,-32 Q20,-22 16,-8 Q12,3 0,3 Q-12,3 -16,-8 Q-20,-22 -9,-32Z', '#a8552f');
-    pa('M-9,-32 Q-20,-22 -16,-8 Q-12,3 -5,3 Q-12,-12 -4,-32Z', '#83401f');
-    rr(-11, -37, 22, 7, 3, '#c26a3d');
-    el(0, -37, 8, 2.6, '#46b0d8');
-  }
   // ដើមឈើព្រៃ៖ k = ពណ៌ [ងងឹត កណ្ដាល ភ្លឺ]
-  function tree(h, w, k) {
-    shade(w * 0.55, 9);
-    pa(`M-13,2 Q-5,${-h * 0.35} -8,${-h * 0.75} L8,${-h * 0.75} Q5,${-h * 0.35} 14,2 Q0,-3 -13,2Z`, '#6f4c2f');
-    pa(`M-13,2 Q-5,${-h * 0.35} -8,${-h * 0.75} L-2,${-h * 0.75} Q0,${-h * 0.35} -3,0Z`, '#4f3520');
-    const L = [
-      [0, -0.86, 0.66],
-      [-0.52, -0.78, 0.5],
-      [0.54, -0.76, 0.48],
-      [-0.27, -1.12, 0.48],
-      [0.28, -1.1, 0.46],
-    ];
-    L.forEach(([x, y, r]) => el(x * w, y * h, r * w, r * w * 0.8, k[0]));
-    L.forEach(([x, y, r]) => el(x * w - 4, y * h - 6, r * w * 0.82, r * w * 0.62, k[1]));
-    L.forEach(([x, y, r], i) => el(x * w - 9 + i, y * h - 13, r * w * 0.42, r * w * 0.26, k[2]));
-  }
-  function bush() {
-    shade(34, 8);
-    [
-      [-22, -12, 22],
-      [22, -12, 22],
-      [0, -22, 27],
-    ].forEach(([x, y, r]) => el(x, y, r, r * 0.8, '#2b6b30'));
-    [
-      [-24, -17, 15],
-      [18, -18, 16],
-      [-3, -29, 18],
-    ].forEach(([x, y, r]) => el(x, y, r, r * 0.66, '#4a9640'));
-    [
-      [-16, -20],
-      [10, -30],
-      [26, -12],
-      [-2, -14],
-    ].forEach(([x, y]) => el(x, y, 3.4, 3.2, '#ff9ac0'));
-  }
-  function bamboo() {
-    shade(36, 9);
-    for (let i = 0; i < 7; i++) {
-      const x = -24 + i * 8,
-        n = (i - 3) * 7,
-        h = 118 + ((i * 37) % 40);
-      pa(`M${x},2 Q${x + n * 0.2},${-h * 0.6} ${x + n},${-h}`, 0, i % 2 ? '#5f9a3a' : '#7db54a', 5);
-      for (let j = 1; j < 6; j++) el(x + n * 0.18 * j * 0.6, (-h * j) / 6.4, 3.4, 1.4, '#3f6f28');
-      for (let j = 0; j < 5; j++) at(x + n * (0.5 + j * 0.12), -h * (0.55 + j * 0.11), () => pa('M0,0 Q12,-7 26,2 Q12,5 0,0Z', j % 2 ? '#3f8d40' : '#62ab4c'), 1, 1, j * 2.4 + i);
-    }
-  }
   function angkor(c) {
     pa(
       'M-150,0 L-150,-10 L-120,-10 L-120,-20 L-74,-20 L-74,-30 Q-72,-52 -62,-62 Q-52,-52 -50,-30 L-34,-30 L-34,-38 Q-32,-60 -25,-68 Q-18,-60 -16,-42 Q-14,-78 0,-94 Q14,-78 16,-42 Q18,-60 25,-68 Q32,-60 34,-38 L34,-30 L50,-30 Q52,-52 62,-62 Q72,-52 74,-30 L74,-20 L120,-20 L120,-10 L150,-10 L150,0Z',
@@ -1441,107 +1263,25 @@
     [96, 470, 150, 14],
     [52, 790, 170, -10],
     [1196, 540, 160, -16],
-    [1400, 890, 150, -8],
-    [1292, 264, 96, 6],
+    [1254, 262, 96, 6],
     [396, 250, 88, -6],
-    [180, 1010, 130, 10],
-    [-62, 300, 110, 8],
-  ];
-  // អគារ និងរបស់ធំៗនៅឆ្ងាយពីចម្ការ
-  const PLACE = [
-    { k: 'home2', x: -172, y: 330 },
-    { k: 'home3', x: -440, y: 332 },
-    { k: 'hay', x: -300, y: 338 },
-    { k: 'hay', x: -565, y: 352 },
-    { k: 'urn', x: -262, y: 352 },
-    { k: 'urn', x: -60, y: 356 },
-    { k: 'wat', x: 1525, y: 336 },
-    { k: 'ruin', x: -330, y: 1385 },
-    { k: 'pillar', x: -500, y: 1400 },
-    { k: 'pillar', x: -150, y: 1420 },
-    { k: 'pillar', x: -430, y: 1490 },
-    { k: 'raft', x: 1590, y: 1400 },
-    { k: 'boat', x: 1390, y: 1436 },
-    { k: 'hay', x: 610, y: 1330 },
-    { k: 'hay', x: 700, y: 1660 },
-  ];
-  const LIGHTS = [
-    [-172, 262, 130],
-    [-440, 262, 130],
-    [1525, 250, 190],
-    [1590, 1370, 120],
-    [-330, 1330, 120],
+    [150, 946, 120, 10],
   ];
   // [x, y, ពាក់កណ្ដាលទទឹង, ពាក់កណ្ដាលកម្ពស់]
   const WALL = [
       [HX, 322, 92, 18],
       [MX, 330, 74, 14],
-      [-172, 322, 82, 17],
-      [-440, 324, 84, 17],
-      [1525, 326, 122, 20],
-      [-330, 1374, 92, 22],
     ],
-    POOL = [
-      [PX, PY - 2, 120, 72],
-      [LX, LY, 330, 190],
-    ],
-    PIER = [1150, 1400, 1330]; // ស្ពានឈើ៖ ពី x · y · ដល់ x
+    POND = [PX, PY - 2, 120, 72];
   const PADDY = [
     [0, 212, 170, 34, 14],
     [186, 212, 160, 28, 10],
     [470, 210, 190, 26, 4],
     [676, 210, 200, 26, -4],
-    [-600, 212, 190, 32, 12],
-    [-392, 210, 170, 28, 8],
     [900, 210, 180, 26, -4],
-    [1290, 212, 120, 26, -8],
-    [1690, 212, 200, 32, -12],
     [-20, 560, 160, 150, 16],
     [420, 902, 180, 84, 12],
-    [1450, 480, 190, 130, -14],
-    [1664, 480, 200, 130, -14],
-    [1440, 634, 190, 130, -14],
-    [1654, 634, 200, 130, -14],
-    [-560, 530, 180, 130, 14],
-    [-540, 690, 180, 120, 14],
-    [390, 1240, 190, 130, 10],
-    [380, 1400, 190, 130, 10],
-    [370, 1560, 190, 130, 10],
-    [710, 1240, 190, 130, -8],
-    [720, 1400, 190, 130, -8],
-    [730, 1560, 190, 110, -8],
   ];
-  // ព្រៃឈើ៖ ដាំដោយលេខដដែលជានិច្ច ដើម្បីឲ្យគ្រប់ម៉ាស៊ីនឃើញព្រៃដូចគ្នា
-  const TREES = (() => {
-    const r = seeded(4242),
-      L = [];
-    const clear = (x, y, far) =>
-      !L.some((t) => hypot(t.x - x, (t.y - y) * 1.5) < far) &&
-      !PADDY.some(([a, b, w, h]) => x > a - 26 && x < a + w + 26 && y > b - 6 && y < b + h + 22) &&
-      !POOL.some(([a, b, w, h]) => hypot((x - a) / (w + 46), (y - b) / (h + 40)) < 1) &&
-      !PLACE.some((p) => abs(p.x - x) < 120 && y > p.y - 26 && y < p.y + 120) &&
-      hypot((x + 330) / 250, (y - 1420) / 130) > 1 &&
-      abs(x - 645) > 60 && // ផ្លូវទៅត្បូង
-      !(x > -260 && x < 640 && abs(y - (1180 + (640 - x) * 0.27)) < 58) &&
-      !(x > 640 && x < 1180 && abs(y - (1180 + max(0, x - 760) * 0.45)) < 62);
-    const grove = (n, x0, x1, y0, y1, far, kinds) => {
-      for (let i = 0; i < n * 6 && n; i++) {
-        const x = round(x0 + r() * (x1 - x0)),
-          y = round(y0 + r() * (y1 - y0)),
-          k = kinds[floor(r() * kinds.length)];
-        if (!clear(x, y, far)) continue;
-        L.push({ k, x, y });
-        n--;
-      }
-    };
-    const wood = ['tree0', 'tree1', 'tree2', 'tree0', 'tree1', 'bush', 'bamboo', 'palm4'];
-    grove(64, -625, 320, 960, 1745, 74, wood);
-    grove(34, 960, 1900, 1010, 1745, 88, ['tree0', 'tree1', 'tree2', 'palm0', 'palm6', 'bush', 'bamboo']);
-    grove(8, -620, -150, 440, 900, 130, ['palm0', 'palm2', 'palm3', 'bush']);
-    grove(9, 1420, 1900, 440, 960, 120, ['palm1', 'palm2', 'palm6', 'bush']);
-    grove(6, 380, 940, 1080, 1740, 130, ['palm0', 'palm6']);
-    return L;
-  })();
   // ដីជុំវិញឡូត៍ ធំតាមទំហំដី
   const yard = () => {
     const [c, r] = grid(),
@@ -1552,27 +1292,22 @@
   function paint(q) {
     const c = document.createElement('canvas'),
       [YW, YH, FW, FH] = yard();
-    c.width = (WW - WL) * q;
+    c.width = WW * q;
     c.height = WH * q;
     X = c.getContext('2d');
     X.scale(q, q);
-    X.translate(-WL, 0);
     const r = seeded(77);
     let G = X.createLinearGradient(0, 0, 0, HZ);
     G.addColorStop(0, '#3fb1cf');
     G.addColorStop(1, '#d9f3e2');
     X.fillStyle = G;
-    X.fillRect(WL, 0, WW - WL, HZ + 2);
+    X.fillRect(0, 0, WW, HZ + 2);
     el(985, 72, 30, 30, '#fff6c9');
     [
       [180, 58, 1],
       [520, 40, 0.8],
       [820, 88, 0.7],
       [1160, 44, 1],
-      [-150, 84, 0.8],
-      [-470, 50, 1.1],
-      [1480, 80, 0.8],
-      [1760, 46, 1.1],
     ].forEach(([x, y, s]) =>
       at(
         x,
@@ -1586,16 +1321,16 @@
       ),
     );
     pa(
-      'M-640,200 L-640,146 Q-500,112 -370,150 Q-230,178 -110,150 Q-50,138 0,150 Q120,112 250,152 Q390,176 520,150 Q700,120 860,158 Q1010,124 1150,150 Q1230,136 1280,156 Q1420,112 1560,152 Q1740,180 1920,138 L1920,200Z',
+      'M0,200 L0,150 Q120,112 250,152 Q390,176 520,150 Q700,120 860,158 Q1010,124 1150,150 Q1230,136 1280,156 L1280,200Z',
       '#8fd0b8',
     );
     at(640, HZ - 4, () => angkor('#6db39c'), 0.82);
     pa(
-      'M-640,204 L-640,176 Q-420,158 -240,180 Q-110,188 0,178 Q160,160 330,182 Q560,192 760,180 Q980,160 1280,182 Q1470,194 1640,176 Q1790,162 1920,182 L1920,204Z',
+      'M0,204 L0,178 Q160,160 330,182 Q560,192 760,180 Q980,160 1280,182 L1280,204Z',
       '#62ab6c',
     );
-    for (let i = 0; i < 52; i++) {
-      const x = WL + r() * (WW - WL),
+    for (let i = 0; i < 26; i++) {
+      const x = r() * WW,
         h = 14 + r() * 26;
       ln(
         [
@@ -1609,30 +1344,10 @@
     }
     G = X.createLinearGradient(0, HZ, 0, WH);
     G.addColorStop(0, '#a8d35c');
-    G.addColorStop(0.17, '#7fbd48');
-    G.addColorStop(0.5, '#57a03a');
-    G.addColorStop(1, '#4a9336');
+    G.addColorStop(0.35, '#7fbd48');
+    G.addColorStop(1, '#57a03a');
     X.fillStyle = G;
-    X.fillRect(WL, HZ, WW - WL, WH - HZ);
-    // ដីព្រៃងងឹតជាង
-    [
-      [-330, 1390, 360, 330],
-      [-40, 1130, 340, 190],
-      [-520, 1050, 190, 160],
-      [60, 1600, 330, 190],
-      [1500, 1430, 480, 330],
-    ].forEach(([x, y, a, b]) => {
-      const S0 = X.createRadialGradient(0, 0, 0, 0, 0, 1);
-      S0.addColorStop(0, '#2f7a30aa');
-      S0.addColorStop(0.6, '#2f7a3066');
-      S0.addColorStop(1, '#2f7a3000');
-      X.save();
-      X.translate(x, y);
-      X.scale(a, b);
-      X.fillStyle = S0;
-      X.fillRect(-1, -1, 2, 2);
-      X.restore();
-    });
+    X.fillRect(0, HZ, WW, WH - HZ);
     // ស្រែ
     const paddy = (x, y, w, h, k) => {
       pa(`M${x + k},${y} L${x + w + k * 0.4},${y} L${x + w},${y + h} L${x},${y + h}Z`, '#8a7040');
@@ -1661,22 +1376,9 @@
     // ផ្លូវដី
     const road = (p, w, c) => pa(p, 0, c, w);
     const Q =
-      'M130,372 Q260,470 440,500 M1120,376 Q990,470 840,500 M-660,410 Q-300,362 130,372 Q600,300 1120,376 Q1500,366 1940,410 M640,760 Q664,960 640,1180 Q618,1460 660,1780 M640,1180 Q300,1210 40,1330 Q-100,1395 -200,1420 M640,1180 Q900,1190 1030,1310 Q1080,1380 1160,1400';
+      'M130,372 Q260,470 440,500 M1120,376 Q990,470 840,500 M-30,376 Q50,370 130,372 Q600,300 1120,376 Q1210,372 1310,378 M640,760 Q656,870 652,990';
     road(Q, 54, '#b98d52');
     road(Q, 44, '#d6ad6c');
-    // ដីថ្មជុំវិញប្រាសាទ
-    el(-330, 1424, 226, 104, '#7d8a5a');
-    el(-330, 1420, 216, 96, '#a7a88c');
-    for (let i = 0; i < 70; i++) {
-      const a = r() * 7,
-        d = r() * 0.95,
-        x = -330 + cos(a) * 200 * d,
-        y = 1420 + sin(a) * 86 * d;
-      rr(x, y, 16 + r() * 14, 9 + r() * 5, 2, r() > 0.5 ? '#97987c' : '#b8b99e');
-    }
-    // ទីធ្លាវត្ត
-    el(1525, 352, 210, 40, '#c9b98f');
-    el(1525, 350, 200, 34, '#e2d5b0');
     el(FX, FY, YW, YH, '#c89c5e');
     el(FX, FY - 3, YW - 8, YH - 8, '#d6ad6c');
     rr(FX - FW, FY - FH, FW * 2, FH * 2, 4, '#d6ad6c');
@@ -1696,41 +1398,12 @@
     el(PX, PY - 2, 120, 72, '#2f8f9e');
     el(PX, PY + 6, 112, 62, '#46b0b8');
     el(PX - 38, PY - 18, 40, 9, '#8fdcdc99');
-    // បឹងធំ
-    el(LX, LY + 2, 348, 208, '#7d9a45');
-    el(LX, LY, 332, 192, '#2a7f93');
-    el(LX, LY + 9, 318, 176, '#3a9fb0');
-    el(LX + 10, LY + 16, 270, 140, '#46b0b8');
-    for (let i = 0; i < 34; i++) {
-      const a = r() * 7,
-        d = r() * 0.85;
-      el(LX + cos(a) * 300 * d, LY + sin(a) * 165 * d, 14 + r() * 26, 1.6 + r() * 1.6, '#8fdcdc88');
-    }
-    for (let i = 0; i < 60; i++) {
-      const a = r() * 6.28,
-        x = LX + cos(a) * (322 + r() * 18),
-        y = LY + sin(a) * (182 + r() * 18);
-      if (abs(y - PIER[1]) < 40 && x < LX) continue;
-      for (let j = 0; j < 3; j++) ln([[x + j * 5, y + 4], [x + j * 6 - 2 + r() * 4, y - 16 - r() * 14]], 2.4, r() > 0.4 ? '#3c8a3a' : '#6bb04a');
-    }
-    // ស្ពានឈើ
-    for (let x = PIER[0]; x < PIER[2] + 8; x += 34) rr(x, PIER[1] - 18, 6, 48, 2, '#4d2f18');
-    rr(PIER[0] - 6, PIER[1] - 20, PIER[2] - PIER[0] + 24, 40, 3, '#6b4326');
-    for (let x = PIER[0] - 4; x < PIER[2] + 14; x += 11) rr(x, PIER[1] - 19, 9.4, 36, 1.5, r() > 0.5 ? '#c08a4e' : '#b07a40');
     [
       [PX - 60, PY + 20],
       [PX - 20, PY + 42],
       [PX + 44, PY + 16],
       [PX + 70, PY - 18],
       [PX + 10, PY - 28],
-      [LX - 240, LY + 50],
-      [LX - 205, LY + 84],
-      [LX - 160, LY + 112],
-      [LX + 190, LY + 96],
-      [LX + 236, LY + 60],
-      [LX + 120, LY - 134],
-      [LX + 170, LY - 112],
-      [LX - 60, LY - 152],
     ].forEach(([x, y], i) => {
       el(x, y, 17, 8.6, '#2f7f3c');
       el(x + 2, y - 1.6, 14, 6.4, '#57ab4b');
@@ -1741,15 +1414,14 @@
           el(0, -2, 3, 2.6, '#ffd65c');
         });
     });
-    for (let i = 0; i < 1700; i++) {
-      const x = WL + r() * (WW - WL),
+    for (let i = 0; i < 420; i++) {
+      const x = r() * WW,
         y = HZ + 30 + r() * (WH - HZ - 30);
       if (
         hypot((x - FX) / YW, (y - FY) / YH) < 1.02 ||
         (abs(x - FX) < FW + 6 && abs(y - FY) < FH + 6) ||
-        POOL.some(([a, b, w, h]) => hypot((x - a) / (w + 16), (y - b) / (h + 14)) < 1) ||
+        hypot((x - POND[0]) / (POND[2] + 16), (y - POND[1]) / (POND[3] + 14)) < 1 ||
         PADDY.some(([a, b, w, h]) => x > a - 6 && x < a + w + 18 && y > b - 2 && y < b + h + 6) ||
-        hypot((x + 330) / 226, (y - 1422) / 104) < 1 ||
         y < 248
       )
         continue;
@@ -1778,31 +1450,15 @@
     spr('house', 124, 212, 24, house);
     spr('stall', 86, 150, 20, stall);
     PALM.forEach((p, i) => spr('palm' + i, 92, p[2] + 84, 14, () => palm(p[2], p[3])));
-    spr('home2', 112, 190, 22, () => at(0, 0, house, -0.88, 0.88));
-    spr('home3', 116, 196, 22, () => at(0, 0, house, 0.92, 0.92));
-    spr('wat', 150, 262, 22, wat);
-    spr('ruin', 130, 250, 26, ruin);
-    spr('pillar', 34, 74, 14, pillar);
-    spr('raft', 96, 110, 26, raft);
-    spr('boat', 74, 34, 22, boat);
-    spr('hay', 48, 84, 14, hay);
-    spr('urn', 22, 44, 10, urn);
-    spr('tree0', 92, 176, 14, () => tree(118, 78, ['#24602d', '#37833a', '#5ba847']));
-    spr('tree1', 78, 214, 14, () => tree(156, 64, ['#1f5a35', '#2f7d45', '#4fa05a']));
-    spr('tree2', 104, 160, 14, () => tree(100, 88, ['#3d6b24', '#5a9030', '#86b84a']));
-    spr('bush', 52, 52, 12, bush);
-    spr('bamboo', 62, 176, 14, bamboo);
     // ផែនទី
     MB = document.createElement('canvas');
     MB.width = 960;
-    MB.height = round((960 * WH) / (WW - WL));
+    MB.height = (960 * WH) / WW;
     X = MB.getContext('2d');
-    X.scale(960 / (WW - WL), 960 / (WW - WL));
-    X.translate(-WL, 0);
-    X.drawImage(BG, WL, 0, WW - WL, WH);
-    [{ k: 'house', x: HX, y: 330 }, { k: 'stall', x: MX, y: 338 }, ...PLACE, ...TREES]
-      .sort((a, b) => a.y - b.y)
-      .forEach((p) => put(p.k, p.x, p.y));
+    X.scale(960 / WW, 960 / WW);
+    X.drawImage(BG, 0, 0, WW, WH);
+    put('house', HX, 330);
+    put('stall', MX, 338);
     X = g;
   }
   const put = (k, x, y) => {
@@ -1816,11 +1472,10 @@
     C.width = W * D;
     C.height = H * D;
     const m = min(W, H);
-    Z = max(W / 1280, H / 960, m / (m < 500 ? 450 : 800));
+    Z = max(W / WW, H / WH, m / (m < 500 ? 450 : 800));
     LC.width = max(1, W >> 2);
     LC.height = max(1, H >> 2);
-    // ទូរស័ព្ទភាគច្រើនមិនទទួលរូបធំជាង 4096 ទេ
-    BQ = min(2, max(1, Z * D), 4096 / (WW - WL));
+    BQ = min(2, max(1, Z * D));
     if (!BG) paint(BQ);
   }
   const LC = document.createElement('canvas'),
@@ -2009,7 +1664,7 @@
       }
     });
     const boss = lair(n);
-    if (boss) b *= 0.7; // មេសត្វមកម្នាក់ឯងស្ទើរតែគ្រប់គ្រាន់ហើយ
+    if (boss) b *= 0.6; // មេសត្វមកម្នាក់ឯងស្ទើរតែគ្រប់គ្រាន់ហើយ
     if (n % 5 === 0) for (let i = HERD; i <= n; i += HERD) L.push('eleph');
     while (b >= 1) {
       const k = pick(av.filter((k) => ANI[k].c <= b));
@@ -2032,7 +1687,7 @@
       x = 300 + R() * 680;
       y = WH + 40;
     } else {
-      x = q < 0.65 ? WL - 50 : WW + 50;
+      x = q < 0.65 ? -50 : WW + 50;
       y = 360 + R() * 480;
     }
     if (a.pond) {
@@ -2080,8 +1735,6 @@
     sfx('roar');
     if (!calm) shake = 12;
   }
-  // សត្វនៅឆ្ងាយពីចម្ការ
-  const wild = (a) => a.x < -50 || a.x > 1330 || a.y > 1000;
   // The farm is won once the last night has been held. Nothing runs on it after that.
   const done = () => S.day > GOAL;
   // មេសត្វដែលកំពុងប្រយុទ្ធ
@@ -2289,12 +1942,12 @@
       q = atan2(foe.y - a.y, foe.x - a.x);
     a.d = foe.x > a.x ? 1 : -1;
     if (far > A.far) {
-      const v = max(A.v * k, wild(a) && far > 420 ? RUN : 0) * dt;
+      const v = A.v * k * dt;
       a.x += cos(q) * v;
       a.y += sin(q) * v;
       a.mv = 1;
     }
-    const on = far < 760 && a.x > WL + 40 && a.x < WW - 40 && a.y < WH - 10; // វាយតែពេលមកជិតហើយ
+    const on = far < 760 && a.x > 40 && a.x < WW - 40 && a.y < WH - 10; // វាយតែពេលមកជិតហើយ
     if ((a.rest = (a.rest ?? 1.6) - dt * k) <= 0 && on) scheme(a, up, foe, far, q, mad, k);
     return false;
   }
@@ -2320,7 +1973,7 @@
     } else if (a.k === 'kmonk') {
       if (n % 3 === 2) {
         const T = r1(9 / k) / 10,
-          x = cl(foe.x, WL + 50, WW - 50),
+          x = cl(foe.x, 50, WW - 50),
           y = cl(foe.y, HZ + 70, WH - 20);
         warn({ k: 'o', x, y, r: 105, T, s: 'slam', by: a });
         a.wind = T * 0.35;
@@ -2341,7 +1994,7 @@
             s = i < up.length ? 0 : 1;
           warn({
             k: 'o',
-            x: cl(h.x + s * (R() - 0.5) * 300, WL + 30, WW - 30),
+            x: cl(h.x + s * (R() - 0.5) * 300, 30, WW - 30),
             y: cl(h.y + s * (R() - 0.5) * 220, HZ + 60, WH - 14),
             r: 52,
             T: 1 + i * 0.15,
@@ -2388,7 +2041,7 @@
         for (let i = 0; i < m; i++) {
           const h = up[i % up.length],
             [x, y] = i < up.length ? [h.x, h.y] : i % 3 === 0 && L.length ? pxy(pick(L)) : [h.x + (R() - 0.5) * 380, h.y + (R() - 0.5) * 260];
-          warn({ k: 'o', x: cl(x, WL + 30, WW - 30), y: cl(y, HZ + 60, WH - 14), r: 54, T: 1.1 + i * 0.08, d: 18, s: 'water' });
+          warn({ k: 'o', x: cl(x, 30, WW - 30), y: cl(y, HZ + 60, WH - 14), r: 54, T: 1.1 + i * 0.08, d: 18, s: 'water' });
         }
         return false;
       };
@@ -2400,7 +2053,7 @@
     a.d = cos(a.q) >= 0 ? 1 : -1;
     a.x += cos(a.q) * 640 * dt;
     a.y += sin(a.q) * 640 * dt;
-    const x = cl(a.x, WL + 44, WW - 44),
+    const x = cl(a.x, 44, WW - 44),
       y = cl(a.y, HZ + 70, WH - 16);
     a.dash = x !== a.x || y !== a.y ? 0 : a.dash - dt;
     a.x = x;
@@ -2667,12 +2320,12 @@
         continue;
       }
       if (a.out) {
-        const tx = a.x < FX ? WL - 90 : WW + 90;
+        const tx = a.x < FX ? -90 : WW + 90;
         a.d = tx > a.x ? 1 : -1;
-        a.x += a.d * max(A.v * 1.4 + 70, wild(a) ? RUN * 1.4 : 0) * dt;
+        a.x += a.d * (A.v * 1.4 + 70) * dt;
         a.mv = 1;
         if (A.fly) a.z += dt * 60;
-        if (a.x < WL - 80 || a.x > WW + 80) {
+        if (a.x < -80 || a.x > WW + 80) {
           a.gone = 1;
           if (a.got && !a.diz && rep) rep.lost++;
         }
@@ -2760,7 +2413,7 @@
       }
       if (A.fly) a.z = min(34, a.z + dt * 70);
       const q = atan2(ty - a.y, tx - a.x),
-        v = max(A.v * slow, wild(a) && hypot(tx - a.x, ty - a.y) > 420 ? RUN : 0) * dt,
+        v = A.v * slow * dt,
         nx = a.x + cos(q) * v,
         ny = a.y + sin(q) * v;
       if (abs(tx - a.x) > 5) a.d = tx > a.x ? 1 : -1;
@@ -2859,9 +2512,9 @@
     }
     block(P);
   }
-  // ផ្ទះ ប្រាសាទ និងទឹក៖ ដើរកាត់មិនបាន
+  // ផ្ទះ ផ្សារ និងស្រះ៖ ដើរកាត់មិនបាន
   function block(o) {
-    o.x = cl(o.x, WL + 24, WW - 24);
+    o.x = cl(o.x, 24, WW - 24);
     o.y = cl(o.y, HZ + 60, WH - 14);
     for (const [x, y, w, h] of WALL) {
       const dx = o.x - x,
@@ -2871,17 +2524,11 @@
         else o.y = y + (dy > 0 ? h : -h);
       }
     }
-    for (const [x, y, w, h] of POOL) {
-      const dx = (o.x - x) / w,
-        dy = (o.y - y) / h,
-        q = hypot(dx, dy);
-      if (q >= 1 || q <= 0) continue;
-      // លើស្ពានឈើក្នុងបឹង
-      if (x === LX && abs(o.y - PIER[1]) < 26 && o.x < PIER[2] + 14) {
-        o.x = min(o.x, PIER[2]);
-        o.y = cl(o.y, PIER[1] - 15, PIER[1] + 15);
-        continue;
-      }
+    const [x, y, w, h] = POND,
+      dx = (o.x - x) / w,
+      dy = (o.y - y) / h,
+      q = hypot(dx, dy);
+    if (q < 1 && q > 0) {
       o.x = x + (dx / q) * w;
       o.y = y + (dy / q) * h;
     }
@@ -3057,14 +2704,19 @@
     X = g;
     const vw = W / Z,
       vh = H / Z;
-    cam.x += (cl(P.x - vw / 2, WL, WW - vw) - cam.x) * 0.14;
-    cam.y += (cl(P.y - 30 - vh / 2, 0, WH - vh) - cam.y) * 0.14;
+    // It glides after the player, but never past the edge, also right after the window has changed its size.
+    const glide = (v, to, end) => cl(v + (cl(to, 0, end) - v) * 0.14, 0, end);
+    cam.x = glide(cam.x, P.x - vw / 2, WW - vw);
+    cam.y = glide(cam.y, P.y - 30 - vh / 2, WH - vh);
     const sx = shake ? (R() - 0.5) * shake : 0,
       sy = shake ? (R() - 0.5) * shake : 0;
-    g.setTransform(D * Z, 0, 0, D * Z, (-cam.x + sx) * D * Z, (-cam.y + sy) * D * Z);
     if (!BG) paint(BQ);
     X = g;
-    g.drawImage(BG, WL, 0, WW - WL, WH);
+    // While the screen shakes, a still picture underneath fills the gap at the edge of the map.
+    for (const q of shake ? [0, 1] : [1]) {
+      g.setTransform(D * Z, 0, 0, D * Z, (-cam.x + sx * q) * D * Z, (-cam.y + sy * q) * D * Z);
+      g.drawImage(BG, 0, 0, WW, WH);
+    }
     const vis = (x, y, m = 90) =>
       x > cam.x - m && x < cam.x + vw + m && y > cam.y - m && y < cam.y + vh + m * 2;
     S.plots.forEach((p, i) => {
@@ -3127,15 +2779,6 @@
     add(330, () => put('house', HX, 330));
     add(338, () => put('stall', MX, 338));
     PALM.forEach((p, i) => add(p[1], () => put('palm' + i, p[0], p[1])));
-    for (const p of PLACE) if (vis(p.x, p.y, 150)) add(p.y, () => put(p.k, p.x, p.y + (p.k === 'boat' ? sin(t * 1.3) * 2 : 0)));
-    for (const p of TREES)
-      if (vis(p.x, p.y, 120))
-        add(p.y, () => {
-          // មើលធ្លុះដើមឈើ ពេលដើរនៅពីក្រោយវា
-          X.globalAlpha = P.y < p.y && P.y > p.y - 215 && abs(P.x - p.x) < 78 ? 0.45 : 1;
-          put(p.k, p.x, p.y);
-          X.globalAlpha = 1;
-        });
     S.plots.forEach((p, i) => {
       if (!p.c) return;
       const [x, y] = pxy(i);
@@ -3295,7 +2938,6 @@
       lamp(FX, FY, 330, 0.5);
       lamp(HX, 250, 150, 0.85);
       lamp(MX, 280, 130, 0.8);
-      for (const [x, y, r] of LIGHTS) lamp(x, y, r, 0.75);
       for (const r of rings) lamp(r.x, r.y, r.r * 2.4, r.l);
       g.imageSmoothingEnabled = true;
       g.drawImage(LC, 0, 0, W, H);
@@ -3306,13 +2948,13 @@
       danger(0.5 * nf);
       g.globalAlpha = nf;
       const r = seeded(9);
-      for (let i = 0; i < 92; i++) el(WL + r() * (WW - WL), r() * 130, 1.3, 1.3, '#fff');
+      for (let i = 0; i < 46; i++) el(r() * WW, r() * 130, 1.3, 1.3, '#fff');
       el(870, 64, 26, 26, '#fdf6d8');
       el(861, 58, 5, 5, '#e3d8ae');
       el(878, 72, 7, 6, '#e3d8ae');
       if (!calm)
-        for (let i = 0; i < 90; i++) {
-          const x = WL + r() * (WW - WL) + sin(t * 0.7 + i) * 30,
+        for (let i = 0; i < 22; i++) {
+          const x = r() * WW + sin(t * 0.7 + i) * 30,
             y = 280 + r() * (WH - 320) + cos(t * 0.9 + i * 2) * 18;
           if (!vis(x, y, 10)) continue;
           g.globalAlpha = nf * (0.35 + 0.65 * abs(sin(t * 1.6 + i)));
@@ -3391,12 +3033,8 @@
   const TOWN = [
     ['ចម្ការ', FX, FY],
     ['ផ្សារ', MX, 420],
-    ['ភូមិ', -300, 430],
-    ['វត្ត', 1525, 420],
-    ['ប្រាសាទ', -330, 1500],
-    ['ព្រៃ', -20, 1100],
-    ['វាលស្រែ', 645, 1500],
-    ['បឹង', LX, LY + 60],
+    ['ផ្ទះ', HX, 420],
+    ['ស្រះ', PX - 20, PY],
   ];
   function unfold(v) {
     wide = v;
@@ -3408,8 +3046,8 @@
     if ((mapT -= dt) > 0 || !MB) return;
     mapT = 0.1;
     const w = wide ? 960 : 320,
-      q = w / (WW - WL),
-      k = wide ? 1 : 2.1; // សញ្ញាលើផែនទីតូច ត្រូវធំជាងធៀបនឹងដី
+      q = w / WW,
+      k = wide ? 0.5 : 1.05; // សញ្ញាលើផែនទីតូច ត្រូវធំជាងធៀបនឹងដី
     if (MC.width !== w) {
       MC.width = w;
       MC.height = round(WH * q);
@@ -3421,7 +3059,7 @@
       mg.fillStyle = `rgba(12,20,66,${0.42 * nf})`;
       mg.fillRect(0, 0, MC.width, MC.height);
     }
-    mg.setTransform(q, 0, 0, q, -WL * q, 0);
+    mg.setTransform(q, 0, 0, q, 0, 0);
     const [x0, y0, x1, y1] = FE.r;
     rr(x0, y0, x1 - x0, y1 - y0, 14, '#7c4d25');
     S.plots.forEach((p, i) => {
@@ -3433,16 +3071,16 @@
       el(x, y, r * k + 5 * k, r * k + 5 * k, e);
       el(x, y, r * k, r * k, c);
     };
-    for (const a of beasts) if (!a.out) dot(cl(a.x, WL + 30, WW - 30), min(a.y, WH - 30), ANI[a.k].boss ? 40 : 17, ANI[a.k].boss ? '#ffc93c' : '#ff3b30', ANI[a.k].boss ? '#7d101d' : '#fff');
+    for (const a of beasts) if (!a.out) dot(cl(a.x, 15, WW - 15), min(a.y, WH - 15), ANI[a.k].boss ? 40 : 17, ANI[a.k].boss ? '#ffc93c' : '#ff3b30', ANI[a.k].boss ? '#7d101d' : '#fff');
     for (const h of mates.values()) dot(h.x, h.y, 24, KR[max(0, h.id - 1) % 4][1], '#fff');
     dot(P.x, P.y, 26, '#fff', '#c22a3a');
     if (wide) {
       mg.textAlign = 'center';
       mg.textBaseline = 'middle';
       mg.lineJoin = 'round';
-      mg.font = '700 62px ' + FONT;
+      mg.font = '700 31px ' + FONT;
       for (const [s, x, y] of TOWN) {
-        mg.lineWidth = 16;
+        mg.lineWidth = 8;
         mg.strokeStyle = '#2b0d10';
         mg.strokeText(s, x, y);
         mg.fillStyle = '#fff';
@@ -4310,7 +3948,7 @@ ${r.players.map((p) => `<div class="row"><span><i class="dot" style="background:
     // A guest has just arrived or come back and needs the whole farm.
     if (d.k === 'hi') return void (full = 1);
     if (d.k === 'm' || d.k === 'a') {
-      h.tx = num(d.x, WL + 24, WW - 24);
+      h.tx = num(d.x, 24, WW - 24);
       h.ty = num(d.y, HZ + 60, WH - 14);
     }
     if (d.k === 'm') {
@@ -4389,7 +4027,7 @@ ${r.players.map((p) => `<div class="row"><span><i class="dot" style="background:
     }
   }
   const list = (v, n = 400) => (Array.isArray(v) ? v.slice(0, n).filter(Array.isArray) : []);
-  const pos = (v) => num(v, WL - 300, WW + 300);
+  const pos = (v) => num(v, -300, WW + 300);
   function receive(d) {
     if (d.s) {
       const s = clean(d.s);
@@ -4486,12 +4124,12 @@ ${r.players.map((p) => `<div class="row"><span><i class="dot" style="background:
       if (!h) return;
       swing(h, num(v[3], -7, 7));
     } else if (k === 'k' && v[0] === P.id) {
-      P.x = cl(P.x + num(v[1], -40, 40), WL + 24, WW - 24);
+      P.x = cl(P.x + num(v[1], -40, 40), 24, WW - 24);
       P.y = cl(P.y + num(v[2], -40, 40), HZ + 60, WH - 14);
       P.hurt = 0.35;
       if (!calm) shake = 7;
     } else if (k === 'p' && v[0] === P.id) {
-      P.x = num(v[1], WL + 24, WW - 24);
+      P.x = num(v[1], 24, WW - 24);
       P.y = num(v[2], HZ + 60, WH - 14);
     } else if (k === 'n') {
       keep = {};
@@ -4748,7 +4386,7 @@ ${r.players.map((p) => `<div class="row"><span><i class="dot" style="background:
           .filter(known)
           .map(([k, x, y, hp, full, ang, got, out, diz]) => [
             k,
-            num(x, WL - 90, WW + 90),
+            num(x, -90, WW + 90),
             num(y, 0, WH + 90),
             num(hp, 0.1, 1e6),
             floor(num(full, 1, 9)),
@@ -4834,7 +4472,7 @@ ${r.players.map((p) => `<div class="row"><span><i class="dot" style="background:
     sync();
     const vw = W / Z,
       vh = H / Z;
-    cam = { x: cl(P.x - vw / 2, WL, WW - vw), y: cl(P.y - 30 - vh / 2, 0, WH - vh) };
+    cam = { x: cl(P.x - vw / 2, 0, WW - vw), y: cl(P.y - 30 - vh / 2, 0, WH - vh) };
     $('title').hidden = true;
     $('veil').hidden = true;
     $('hud').hidden = false;
