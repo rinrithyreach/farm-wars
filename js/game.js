@@ -64,6 +64,18 @@
   };
   const WK = Object.keys(WEP),
     BOOM = 110;
+  // ឈាម និងល្បឿន៖ max ចំនួន ឬកម្រិតច្រើនបំផុត · t ពណ៌នាកម្រិតបន្ទាប់ · p តម្លៃ (l = មានប៉ុន្មានហើយ)
+  // Rooms send one as its place in this list. Juice and hearts cost more every day, so they stay worth a thought.
+  // Juice stays small, two at most and SIP seconds apart: with more of it average and good players hardly ever fainted.
+  const rising = (a, k) => a + round((k * S.day * S.day) / 100) * 100;
+  const SELF = {
+    juice: { n: 'ទឹកអំពៅ', max: 2, t: () => `ឈាម +៣០ ហើយរត់លឿន ៨ វិនាទី (${touch ? 'ចុចរូបកែវ' : 'ចុច H'})`, p: () => rising(1000, 6) },
+    shoes: { n: 'ស្បែកជើងផ្ទាត់', max: 3, t: (l) => `ដើរ និងរត់លឿនជាងមុន ${km(8 * min(3, l + 1))}%`, p: (l) => [15000, 100000, 500000][l] },
+    armor: { n: 'អាវយ័ន្ត', max: 3, t: (l) => `សត្វធ្វើឲ្យឈឺតិចជាងមុន ${km(10 * min(3, l + 1))}%`, p: (l) => [20000, 150000, 700000][l] },
+    life: { n: 'ជីវិតបន្ថែម', max: 5, t: () => 'បេះដូងមួយទៀត។ មានបានច្រើនបំផុត ៥', p: () => rising(8000, 120) },
+  };
+  const UK = Object.keys(SELF),
+    SIP = 15;
   // សត្វ៖ hp ឈាម · v ល្បឿន · eat ល្បឿនស៊ី · full ស៊ីប៉ុន្មានឡូត៍ទើបឆ្អែត · dmg កម្លាំងបុក · b រង្វាន់ · br កម្លាំងបំបែករបង · c ទម្ងន់ក្នុងមួយរលក
   const ANI = {
     bird: { n: 'ចាប', hp: 1, v: 95, eat: 5, full: 1, b: 60, fly: 1, r: 12, c: 1, br: 0 },
@@ -114,6 +126,7 @@
     skin: 0,
     arms: [], // អាវុធដែលបានទិញ។ Not `own`: farms from before have that, and get their money back for it
     wep: 'rocket',
+    kit: { juice: 0, shoes: 0, armor: 0 }, // not in S itself, for the same reason
     tut: 0,
     ease: 0, // យប់ដែលសន្លប់ជាប់គ្នា៖ សត្វមកតិចជាងមុន រហូតការពារបានវិញ
     nerve: 0, // សត្វហ៊ានប៉ុណ្ណា ដល់ ២០ · តិចជាង ០ = ចំនួនយប់ស្ងប់ក្រោយសន្លប់ (bold)
@@ -1561,6 +1574,8 @@
     down: 0,
     sk: 0,
     wep: 'rocket',
+    fast: 0, // រត់លឿនដល់ពេលណា
+    sip: 0,
   });
   const P = hero(), // អ្នកលេងនៅលើម៉ាស៊ីននេះ
     mates = new Map(), // អ្នកលេងផ្សេងទៀតក្នុងបន្ទប់
@@ -1886,7 +1901,7 @@
   // អ្នកលេង h ត្រូវរបួស d ពីទិស q។ ត្រឡប់ true បើយប់ចប់
   function maul(h, d, q, far = 24) {
     if (h.down > 0 || h.off) return false;
-    const dmg = d * 0.2 * (1 + 2.8 * bold());
+    const dmg = d * 0.2 * (1 + 4.2 * bold()) * (1 - 0.1 * S.kit.armor);
     h.hp -= dmg;
     rep.low = min(rep.low, max(0, h.hp)); // how close this night came
     h.hurt = 0.35;
@@ -2615,6 +2630,19 @@
       if (!a.out && hypot(a.x - s.x, a.y - ANI[a.k].r * 0.6 - a.z - s.y) < BOOM + ANI[a.k].r * 0.5)
         hit(a, s.boom, atan2(a.y - s.y, a.x - s.x), s.o);
   }
+  // ផឹកទឹកអំពៅ៖ ឈាម និងល្បឿន
+  function drink(h = P) {
+    // A friend's wish can arrive a little early.
+    if (S.kit.juice < 1 || h.down > 0 || h.sip - (h === P ? 0 : 1) > clock) return;
+    h.sip = clock + SIP;
+    h.fast = clock + 8;
+    S.kit.juice--;
+    h.hp = min(100, h.hp + 30);
+    burst(h.x, h.y - 40, ['#cfe06a', '#fff'], 10, 80);
+    say(h.x, h.y - 84, '+៣០', '#d6f5a0');
+    sfx('drink');
+    if (visiting) Net.send({ k: 'u' });
+  }
   // ដំណើររបស់អ្នកលេងនៅលើម៉ាស៊ីននេះ
   function walk(dt) {
     if (P.down > 0) {
@@ -2626,7 +2654,9 @@
     const m = hypot(mx, my);
     P.mv = m > 0.12 ? 1 : 0;
     if (P.mv) {
-      const q = (min(1, m) / m) * 172 * dt;
+      const fast = P.fast > clock,
+        q = (min(1, m) / m) * 172 * (1 + 0.08 * S.kit.shoes) * (fast ? 1.35 : 1) * dt;
+      if (fast && R() < dt * 12) burst(P.x - mx * 12, P.y, '#e9dcb8', 1, 40);
       P.x += mx * q;
       P.y += my * q * 0.92;
       P.face = atan2(my, mx);
@@ -3368,6 +3398,7 @@
       tone(1170, 0.12, 'triangle', 0.1, 0, 0.05);
     },
     plant: () => tone(300, 0.08, 'triangle', 0.12, 200),
+    drink: () => [420, 520, 640, 780].forEach((f, i) => tone(f, 0.09, 'sine', 0.13, 0, i * 0.08)),
     water: () => noise(0.18, 0.09, 3000),
     buy: () => [520, 660, 880].forEach((f, i) => tone(f, 0.12, 'triangle', 0.11, 0, i * 0.07)),
     sell: () => [880, 1100, 1320, 1760].forEach((f, i) => tone(f, 0.1, 'triangle', 0.09, 0, i * 0.05)),
@@ -3489,6 +3520,32 @@
         q = k === 'sword' ? 0.86 : 0.62;
       at(-o * 0.7 * q, o * 0.7 * q, () => weapon(k), q, q, -PI / 4);
     }
+    else if (k === 'juice') {
+      ln(
+        [
+          [3, 0],
+          [9, -20],
+        ],
+        3,
+        '#c22a3a',
+      );
+      pa('M-11,-10 L11,-10 L8,18 L-8,18Z', '#eef6d8');
+      pa('M-10,-4 L10,-4 L8,18 L-8,18Z', '#b7cc45');
+      pa('M-10,-4 L-4,-4 L-4,18 L-8,18Z', '#cfe06a');
+      el(0, -4, 10, 2.8, '#e4efa0');
+      rr(-3, 3, 5, 5, 1.2, '#ffffff90');
+      rr(1, 9, 5, 5, 1.2, '#ffffff70');
+    } else if (k === 'shoes')
+      for (const q of [-1, 1])
+        at(q * 9, q * -3, () => {
+          pa('M-7,-14 Q0,-20 7,-14 Q9,0 6,14 Q0,19 -6,14 Q-9,0 -7,-14Z', '#36a3cf');
+          pa('M0,-12 L-6,2 M0,-12 L6,2', 0, '#fff', 3);
+        });
+    else if (k === 'armor') {
+      pa('M-8,-17 L-20,-10 L-17,2 L-11,0 L-11,18 L11,18 L11,0 L17,2 L20,-10 L8,-17 Q0,-10 -8,-17Z', '#fff6e2', '#d9bf8c', 1.6);
+      pa('M-8,-17 Q0,-10 8,-17 L11,-15 Q0,-5 -11,-15Z', '#c22a3a');
+      pa('M-7,-4 L7,-4 L7,12 L-7,12Z M-7,1.4 L7,1.4 M-7,6.8 L7,6.8 M-2.4,-4 L-2.4,12 M2.4,-4 L2.4,12', 0, '#b51f2e', 1.3);
+    } else if (k === 'life') pa('M0,16 C-26,-2 -16,-18 -7,-16 Q-2,-15 0,-9 Q2,-15 7,-16 C16,-18 26,-2 0,16Z', '#c22a3a');
     else if (k === 'water') pa('M0,-18 Q16,2 10,11 Q0,22 -10,11 Q-16,2 0,-18Z', '#36a3cf');
     else if (k === 'plant') {
       ln(
@@ -3547,7 +3604,11 @@
   let lastW = '';
   function bar() {
     const L = armed(),
+      n = S.kit.juice,
       q = L.join() + P.wep;
+    $('bJ').hidden = !n;
+    $('bJ').classList.toggle('off', P.sip > clock);
+    set('jn', '×' + km(n));
     if (q === lastW) return;
     lastW = q;
     $('weps').hidden = L.length < 2;
@@ -3629,7 +3690,9 @@
   const about = ([c, r, f, w, d]) =>
     `${km(c * r)} ឡូត៍ មាន${FN[f]} ឆ្កែយាម ${km(d)} ក្បាល ហើយស្រោចទឹកខ្លួនឯង${w < 3 ? 'ពីរភាគបីនៃដី' : 'លើដីទាំងអស់'}`;
   const inShop = () => mode === 'menu' && box.querySelector('#tabs');
-  const TABS = { farm: 'ចម្ការ', arms: 'អាវុធ' };
+  const TABS = { farm: 'ចម្ការ', arms: 'អាវុធ', self: 'ឈាម និងល្បឿន' };
+  const have = (k) => (k === 'life' ? S.lives : S.kit[k]),
+    level = (l, m) => `<span style="color:#6a4a4c">${km(l)}/${km(m)}</span>`;
   let tab = 'farm';
   function shop(t = 'farm') {
     const same = inShop() && t === tab ? $('in').scrollTop : 0;
@@ -3650,6 +3713,17 @@
           : `<button class="btn" data-g="${k}" ${S.money < w.p ? 'disabled' : ''}>${riel(w.p)}</button>`,
       );
     }).join('');
+    const self = UK.map((k) => {
+      const w = SELF[k],
+        l = have(k),
+        full = l >= w.max;
+      return row(
+        k,
+        `${w.n} ${level(l, w.max)}`,
+        w.t(l),
+        `<button class="btn" data-e="${k}" ${full || S.money < w.p(l) ? 'disabled' : ''}>${full ? 'ពេញហើយ' : riel(w.p(l))}</button>`,
+      );
+    }).join('');
     const rice = row(
       'rice',
       `${CROP.rice.n} × ${km(n)}`,
@@ -3659,12 +3733,12 @@
     const next = LAND[S.land + 1];
     const land = row(
       'land',
-      `ពង្រីកដី <span style="color:#6a4a4c">${km(S.land)}/${km(LAND.length - 1)}</span>`,
+      `ពង្រីកដី ${level(S.land, LAND.length - 1)}`,
       next ? about(next) : 'ដីធំបំផុតហើយ',
       `<button class="btn" data-b ${next && S.money >= next[5] ? '' : 'disabled'}>${next ? riel(next[5]) : 'ពេញហើយ'}</button>`,
     );
     open(
-      `<header class="krama"><h2 id="bt">ផ្សារភូមិ</h2><span class="chip">${riel(S.money)}</span></header><div id="tabs" role="tablist">${Object.keys(TABS).map((k) => `<button role="tab" data-t="${k}" aria-selected="${k === tab}">${TABS[k]}</button>`).join('')}</div><div id="in" role="tabpanel">${tab === 'arms' ? arms : rice + land}</div><footer><button class="btn w" data-x>ត្រឡប់ទៅចម្ការ</button></footer>`,
+      `<header class="krama"><h2 id="bt">ផ្សារភូមិ</h2><span class="chip">${riel(S.money)}</span></header><div id="tabs" role="tablist">${Object.keys(TABS).map((k) => `<button role="tab" data-t="${k}" aria-selected="${k === tab}">${TABS[k]}</button>`).join('')}</div><div id="in" role="tabpanel">${{ arms, self }[tab] || rice + land}</div><footer><button class="btn w" data-x>ត្រឡប់ទៅចម្ការ</button></footer>`,
     );
     $('in').scrollTop = same;
     if (n && tab === 'farm') box.querySelector('[data-l]').focus({ preventScroll: true });
@@ -3710,6 +3784,21 @@
     if (h !== P) return;
     hold(k);
     shop('arms');
+  }
+  // ទិញរបស់ k សម្រាប់ឈាម និងល្បឿន៖ អ្នកទាំងអស់គ្នាក្នុងចម្ការប្រើបាន
+  function care(k, h = P) {
+    if (visiting) {
+      sfx('buy');
+      return Net.send({ k: 'e', w: UK.indexOf(k) });
+    }
+    const l = have(k),
+      w = SELF[k];
+    if (l >= w.max || S.money < w.p(l)) return;
+    S.money -= w.p(l);
+    if (k === 'life') S.lives++;
+    else S.kit[k]++;
+    sfx('buy');
+    if (h === P) shop('self');
   }
   function sell(h = P) {
     if (visiting) {
@@ -3820,6 +3909,7 @@
       shop(d.t);
       box.querySelector('[aria-selected=true]').focus({ preventScroll: true });
     } else if (d.g) gear(d.g);
+    else if (d.e) care(d.e);
     else if (d.w) {
       hold(d.w);
       shop('arms');
@@ -4215,6 +4305,8 @@ ${r.players.map((p) => `<div class="row"><span><i class="dot" style="background:
       else if (p && d.d === 'water' && p.c && p.g < 1 && p.w <= 0) work(d.i, 'water');
     } else if (d.k === 'b') buy(h);
     else if (d.k === 'g' && Number.isInteger(d.w) && WK[d.w]) gear(WK[d.w], h);
+    else if (d.k === 'e' && Number.isInteger(d.w) && UK[d.w]) care(UK[d.w], h);
+    else if (d.k === 'u') drink(h);
     else if (d.k === 'l') sell(h);
     who = 0;
     farmT = min(farmT, 0.03);
@@ -4597,6 +4689,7 @@ ${r.players.map((p) => `<div class="row"><span><i class="dot" style="background:
     o.skin = skin(s.skin);
     o.arms = Array.isArray(s.arms) ? WK.filter((k) => WEP[k].p && s.arms.includes(k)) : [];
     o.wep = o.arms.includes(s.wep) ? s.wep : 'rocket';
+    for (const k in o.kit) o.kit[k] = floor(num(s.kit && s.kit[k], 0, SELF[k].max));
     int('tut', 0, 9);
     int('ease', 0, 3);
     o.nerve = floor(num(s.nerve ?? 0, -6, 24)); // farms from before this was added start at 0
@@ -4712,7 +4805,7 @@ ${r.players.map((p) => `<div class="row"><span><i class="dot" style="background:
     rep = { ch: {}, b: 0, lost: 0, low: 100 };
     P.x = FX + max(0, P.id - 1) * 44;
     P.y = FY + 150;
-    P.hurt = P.ac = 0;
+    P.hurt = P.ac = P.fast = P.sip = 0;
     team().forEach((h) => {
       h.down = 0;
     });
@@ -4767,6 +4860,11 @@ ${r.players.map((p) => `<div class="row"><span><i class="dot" style="background:
     $('weps').addEventListener(n, (e) => {
       const b = e.target.closest('button');
       if (b && mode === 'play') hold(b.dataset.w);
+    });
+  icon($('bJ').firstChild, 'juice');
+  for (const n of ['pointerdown', 'click'])
+    $('bJ').addEventListener(n, () => {
+      if (mode === 'play') drink();
     });
   let rolled = 0;
   C.addEventListener(
@@ -4892,7 +4990,7 @@ ${r.players.map((p) => `<div class="row"><span><i class="dot" style="background:
       return;
     }
     if (mode !== 'play') return;
-    if (/^(Key[WASDEJKBPMNR]|Arrow|Space|Digit|Escape|Tab)/.test(c)) {
+    if (/^(Key[WASDEJKBPMNRH]|Arrow|Space|Digit|Escape|Tab)/.test(c)) {
       e.preventDefault();
       document.activeElement && document.activeElement.blur();
     }
@@ -4902,6 +5000,7 @@ ${r.players.map((p) => `<div class="row"><span><i class="dot" style="background:
     if (c === 'KeyE' || c === 'KeyK') P.tap = 1;
     if (c === 'KeyB') shop();
     else if (c === 'KeyR') turn(1);
+    else if (c === 'KeyH') drink();
     else if (c.startsWith('Digit')) hold(armed()[c[5] - 1] || P.wep);
     else if (c === 'KeyN' || (wide && c === 'Escape')) unfold(!wide);
     else if (c === 'KeyP' || c === 'Escape') pause();

@@ -560,6 +560,53 @@ h2,
   font-size: 12px;
   line-height: 1.3;
 }
+/* Sugarcane juice, above the round buttons. */
+#bJ {
+  position: absolute;
+  right: 35px;
+  bottom: calc(max(16px, env(safe-area-inset-bottom)) + 112px);
+  width: 54px;
+  height: 54px;
+  padding: 0;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 3px 0 #0003;
+  touch-action: none;
+}
+#bJ.off {
+  opacity: 0.5;
+}
+#bJ canvas {
+  display: block;
+  width: 40px;
+  height: 40px;
+  margin: auto;
+  pointer-events: none;
+}
+#jn,
+#bJ kbd {
+  position: absolute;
+  font: inherit;
+  font-size: 13px;
+  line-height: 20px;
+  border-radius: 10px;
+  padding: 0 6px;
+}
+#jn {
+  top: -6px;
+  right: -8px;
+  background: var(--gold);
+}
+#bJ kbd {
+  bottom: -6px;
+  left: -4px;
+  background: #fff;
+}
+@media (pointer: coarse) {
+  #bJ kbd {
+    display: none;
+  }
+}
 /* Tall phones: the map and the shop below the top row, the weapons above the round buttons. */
 @media (max-width: 640px) and (min-height: 481px), (max-width: 500px) {
   #top {
@@ -598,6 +645,11 @@ h2,
     max-width: calc(100% - 24px);
     gap: 5px;
   }
+  /* Above the weapons. */
+  #bJ {
+    right: 16px;
+    bottom: calc(max(16px, env(safe-area-inset-bottom)) + 170px);
+  }
   #weps button {
     width: 46px;
     height: 46px;
@@ -622,6 +674,10 @@ h2,
     position: absolute;
     top: 8px;
     left: calc(50% + 84px);
+  }
+  #bJ {
+    right: 28px;
+    bottom: calc(max(16px, env(safe-area-inset-bottom)) + 94px);
   }
   /* Between the stick and the round buttons. */
   #weps {
@@ -817,6 +873,7 @@ h2,
     font-size: 15px;
   }
   #tabs button {
+    flex: auto;
     font-size: 15px;
   }
 }
@@ -991,6 +1048,10 @@ input {
   #weps {
     right: 12px;
     max-width: calc(100% - 24px);
+  }
+  #bJ {
+    right: 192px;
+    bottom: max(16px, env(safe-area-inset-bottom));
   }
   #hud #map:not(.big) {
     top: 116px;
